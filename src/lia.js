@@ -28,8 +28,11 @@ export function local(q) {
   if (max) return { text: `Buenas opciones hasta Bs ${max}:`, items: cap(ALL.filter(p => ['whisky', 'ron', 'gin', 'tequila', 'singani', 'espumantes'].includes(p.a))) };
   return { text: 'No estoy segura de haber entendido. Podés preguntarme por una bebida, un precio, un horario o una reserva, o te paso con una persona.', items: [], act: 'wa' };
 }
+const HOME = /Republica|Dharma|Chairu|1825/;
 async function think(q) {
-  const base = local(q), pool = [...new Set([...base.items, ...search(q).slice(0, 12), ...norm(q).split(/\W+/).filter(w => w.length > 3).flatMap(w => search(w).slice(0, 6)), ...WORLDS.map(w => P.get(w.id)), ...ALL.filter(p => p.a === 'combos').slice(0, 5)])].filter(p => p && !p.x);
+  const base = local(q), t = norm(q), max = +(t.match(/(?:hasta|menos de|max\w*|under|up to|below|bs\.?|presupuesto(?: de)?)\s*(?:bs\.?\s*)?(\d{2,5})/) || t.match(/(\d{2,5})\s*(?:bs|bolivianos|pesos)/) || [])[1] || Infinity;
+  const kind = Object.keys(AISLES).filter(a => a !== 'tabaco' && new RegExp('\\b' + a.replace(/e?s$/, '')).test(t)), local1 = /bolivi|nacional|local/.test(t) && !/bolivianos/.test(t), named = ALL.filter(p => kind.includes(p.a)).sort((a, b) => (local1 ? HOME.test(b.n) - HOME.test(a.n) : 0));
+  const pool = [...new Set([...named.filter(p => p.p <= max).slice(0, 18), ...base.items, ...search(q).slice(0, 12), ...norm(q).split(/\W+/).filter(w => w.length > 3).flatMap(w => search(w).slice(0, 6)), ...WORLDS.map(w => P.get(w.id)), ...ALL.filter(p => p.a === 'combos').slice(0, 5)])].filter(p => p && !p.x && p.p <= max);
   // Age and hours always come from fixed rules, never from the model.
   if (base.fixed) { await new Promise(r => setTimeout(r, 450)); return base; }
   try { const r = await fetch('/api/lia', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, h: hist.slice(-6), ids: pool.slice(0, 30).map(p => p.id) }), signal: AbortSignal.timeout(14000) }); if (r.ok) { const j = await r.json(); return { text: j.text, items: get(j.ids), act: j.act }; } } catch { /* use the local engine */ }
