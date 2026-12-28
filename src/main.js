@@ -6,7 +6,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { $, $$, ALL, P, bs, closeLayer, esc, icon, loadCatalog, openLayer, reduced, status, store, thumb, wa } from './core.js';
-import { AISLES, BOLIVIA, BRANCHES, COMBOS, HIELO, TINT, VITRINA, WORLDS } from './data.js';
+import { AISLES, BOLIVIA, BRANCHES, COMBOS, HIELO, OCC, TINT, VITRINA, WORLDS, prune } from './data.js';
+import { initNosotros, showNosotros } from './nosotros.js';
 import { add, badge, openCart } from './cart.js';
 import { initStore, show, view } from './tienda.js';
 import { openLia } from './lia.js';
@@ -18,7 +19,7 @@ const to = (y, now) => lenis ? lenis.scrollTo(y, { immediate: now, force: true, 
 /* ---------- hero ---------- */
 const hero = $('#hero'), pourP = $('#pour path'), thumbs = $('#thumbs'); let cur = -1, gl = null, pick = {};
 hero.style.background = WORLDS[0].bg;
-thumbs.innerHTML = WORLDS.map((w, i) => `<button data-i="${i}" style="--c:${w.light};--d:${w.bg}" aria-label="${w.name}"><img src="./img/hero/${w.id}.webp" alt=""></button>`).join('');
+const makeThumbs = () => { thumbs.innerHTML = WORLDS.map((w, i) => `<button data-i="${i}" style="--c:${w.light};--d:${w.bg}" aria-label="${w.name}"><img src="/img/hero/${w.id}.webp" alt=""></button>`).join(''); };
 const calc = () => { const w = WORLDS[cur], one = i => P.get(i)?.p || 0; return (one(w.id) + one(pick.mix) + pick.ice * one(HIELO) + pick.extra.reduce((s, i) => s + one(i), 0)) * pick.q; };
 function builder(w) {
   pick = { mix: w.mix[0][0], ice: 1, extra: [], q: 1 }; const pr = i => i && P.get(i) ? '+' + bs(P.get(i).p) : '';
@@ -51,7 +52,7 @@ function world(i, dir = 1) {
   $$('button', thumbs).forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-current', k === i); }); const t = thumbs.children[i]; thumbs.scrollTo({ left: t.offsetLeft - thumbs.clientWidth / 2 + t.offsetWidth / 2, behavior: 'smooth' }); builder(w); gl?.go(i, dir);
 }
 $('#prev').onclick = () => world(cur - 1, -1); $('#next').onclick = () => world(cur + 1, 1); thumbs.onclick = e => { const b = e.target.closest('button'); if (b) world(+b.dataset.i, +b.dataset.i > cur ? 1 : -1); };
-addEventListener('keydown', e => { if (scrollY < innerHeight * .6 && !$('.layer.on') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && $('#store').hidden) { if (e.key === 'ArrowRight') world(cur + 1, 1); if (e.key === 'ArrowLeft') world(cur - 1, -1); } });
+addEventListener('keydown', e => { if (scrollY < innerHeight * .6 && !$('.layer.on') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !$('#home').hidden) { if (e.key === 'ArrowRight') world(cur + 1, 1); if (e.key === 'ArrowLeft') world(cur - 1, -1); } });
 let dn = null; hero.addEventListener('pointerdown', e => { if (e.target.closest('button,a,label,input,#build')) return; dn = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
 addEventListener('pointermove', e => {
   const r = hero.getBoundingClientRect(); if (r.bottom > 0) { if (e.pointerType === 'mouse' || dn) { gl?.pointer((e.clientX / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1, true); hero.style.setProperty('--mx', e.clientX + 'px'); hero.style.setProperty('--my', e.clientY - r.top + 'px'); } if (dn) { hero.classList.add('drag'); gl?.drag((e.clientX - dn.x) / r.width * 1.6); } }
@@ -60,7 +61,7 @@ const up = e => { if (!dn) return; const dx = e.clientX - dn.x, dy = Math.abs(e.
 addEventListener('pointerup', up); addEventListener('pointercancel', () => { dn = null; hero.classList.remove('drag'); gl?.release(); }); hero.addEventListener('pointerleave', () => gl?.pointer(0, 0, false));
 
 /* ---------- sections ---------- */
-const img = (id, alt, x = '') => `<img src="./img/cut/${id}.webp" alt="${esc(alt)}" loading="lazy" draggable="false" ${x}>`;
+const img = (id, alt, x = '') => `<img src="/img/cut/${id}.webp" alt="${esc(alt)}" loading="lazy" draggable="false" ${x}>`;
 function sections() {
   $('#n-p').textContent = `${ALL.length} productos en línea, delivery y cuatro sucursales que cierran a la medianoche casi todos los días.`;
   $('#v-track').innerHTML = VITRINA.map(([id, n, t]) => { const p = P.get(id); return `<article class="v"><div class="v-b"><div class="v-w">${img(id, n, 'class="dim"')}${img(id, '', 'class="lit" aria-hidden="true"')}</div><i></i></div><h3>${n}</h3><p>${t}</p><div><b>${bs(p.p)}</b><button class="btn sm" data-add="${id}">Agregar</button></div></article>`; }).join('');
@@ -68,12 +69,14 @@ function sections() {
   $('#c-list').onclick = e => { const b = e.target.closest('button'); if (b) combo(+b.dataset.c); }; if (fine) $('#c-list').addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b) combo(+b.dataset.c); });
   $('#b-row').innerHTML = BOLIVIA.map(([id, s], i) => `<button data-b="${i}" style="--s:${s}" aria-label="${esc(P.get(id).n)}">${img(id, '')}</button>`).join(''); boli(3); const br = e => { const b = e.target.closest('button'); if (b) boli(+b.dataset.b); }; $('#b-row').onclick = br; if (fine) $('#b-row').addEventListener('pointerover', br); $('#b-row').addEventListener('focusin', br);
   const cnt = k => ALL.filter(p => p.a === k).length, pickI = { combos: 75374, whisky: 57785, ron: 57614, gin: 73222, vodka: 77449, singani: 57653, tequila: 59211, espumantes: 57711, vinos: 58137, licores: 59395 };
-  $('#p-flow').innerHTML = Object.entries(AISLES).map(([k, n]) => { const m = pickI[k], f = ALL.find(p => p.a === k); return `<a href="#tienda-${k}" style="--t:${TINT[k]}"><span class="w">${n}</span><sup>${cnt(k)}</sup><span class="pp">${m ? img(m, '') : thumb(f)}</span></a>`; }).join(' ');
+  $('#p-flow').innerHTML = Object.entries(AISLES).filter(([k]) => k !== 'tabaco').map(([k, n]) => { const m = P.has(pickI[k]) && pickI[k], f = ALL.find(p => p.a === k); if (!f) return ''; return `<a href="/tienda/${k}" style="--t:${TINT[k]}"><span class="w">${n}</span><sup>${cnt(k)}</sup><span class="pp">${m ? img(m, '') : thumb(f)}</span></a>`; }).join(' ');
+  $('#h-br').innerHTML = BRANCHES.map(b => { const s = status(b); return `<li class="${s.open ? 'op' : ''}"><a href="/sucursales"><b>${b.name}</b><span class="st"><i></i>${s.text}</span></a></li>`; }).join('');
+  $('#o-list').innerHTML = OCC.map(([k, n, t, id, c]) => `<a href="/eventos#reservas" data-type="${k}" style="--t:${c}"><h3>${n}</h3><p>${t}</p>${img(id, '')}</a>`).join('');
   $('#s-list').innerHTML = BRANCHES.map(b => { const s = status(b); return `<article class="${s.open ? 'op' : ''}"><h3>${b.name}</h3><p class="st"><i></i>${s.text}</p><p>${b.addr}</p><div><a class="btn sm" target="_blank" rel="noopener" href="${wa(b.wa, `Hola DeLicor ${b.name}, vengo de la web y quiero hacer un pedido.`)}">${icon('wa')}${b.wa.slice(3, 6)} ${b.wa.slice(6)}</a><a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${b.map}">Cómo llegar</a></div></article>`; }).join('');
 }
 let cc = -1; function combo(i, first) {
   if (i === cc) return; cc = i; const [id, n] = COMBOS[i], p = P.get(id); $$('#c-list button').forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.classList.toggle('on', k === i); });
-  const s = $('#c-stage'); s.innerHTML = `<img src="./img/combo/${id}.webp" alt="${esc(p.n)}" ${first ? 'loading="lazy"' : ''}><div><h3>${n}</h3><p>${esc(p.n)}</p><button class="btn big" data-add="${id}" data-from="#c-stage img">Agregar ${bs(p.p)}</button></div>`;
+  const s = $('#c-stage'); s.innerHTML = `<img src="/img/combo/${id}.webp" alt="${esc(p.n)}" ${first ? 'loading="lazy"' : ''}><div><h3>${n}</h3><p>${esc(p.n)}</p><button class="btn big" data-add="${id}" data-from="#c-stage img">Agregar ${bs(p.p)}</button></div>`;
   if (!first && !reduced) gsap.fromTo($('img', s), { scale: .82, rotation: -5, y: 40 }, { scale: 1, rotation: 0, y: 0, duration: .7, ease: 'back.out(1.7)' });
 }
 let bc = -1; function boli(i) { if (i === bc) return; bc = i; const [id, , k, t] = BOLIVIA[i], p = P.get(id); $$('#b-row button').forEach((b, x) => { b.classList.toggle('on', x === i); }); $('#b-info').innerHTML = `<h3>${esc(p.n)}</h3><p>${t}</p><div><b>${bs(p.p)}</b><button class="btn sm" data-add="${id}" data-from="#b-row .on img">Agregar</button></div>`; if (!reduced) gsap.fromTo('#b-info h3', { fontStretch: '60%' }, { fontStretch: '100%', duration: .6, ease: 'expo.out' }); }
@@ -95,33 +98,42 @@ function motion() {
   gsap.timeline({ scrollTrigger: { trigger: '#noche', start: 'top top', end: 'bottom bottom', scrub: .6 } }).fromTo('.n-off,.n-on', { scale: 1.18 }, { scale: 1, duration: 1, ease: 'none' }, 0)
     .fromTo('.n-on', { opacity: 0 }, { keyframes: { opacity: [0, .9, .1, 0, 1, .35, 1, 1] }, duration: .34, ease: 'none' }, .06).fromTo(t.words, { opacity: .16 }, { opacity: 1, stagger: .035, duration: .1, ease: 'none' }, .3).fromTo('#n-p', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .16 }, .76);
   const mm = gsap.matchMedia(); mm.add('(min-width:900px)', () => { const tr = $('#v-track'), d = () => tr.scrollWidth - innerWidth; gsap.to(tr, { x: () => -d(), ease: 'none', scrollTrigger: { trigger: '#vitrina', start: 'top top', end: () => '+=' + d(), pin: '.v-pin', scrub: .5, invalidateOnRefresh: true } }); });
-  $$('#combos>h2,#pasillos>h2,#sucursales>h2,.r-l>h2,.b-head>h2').forEach(h => gsap.fromTo(h, { fontStretch: '50%' }, { fontStretch: '100%', ease: 'none', scrollTrigger: { trigger: h, start: 'top 100%', end: 'top 45%', scrub: .4 } }));
+  $$('#combos>h2,#pasillos>h2,.h-ev h2,.b-head>h2,.o-h h2').forEach(h => gsap.fromTo(h, { fontStretch: '50%' }, { fontStretch: '100%', ease: 'none', scrollTrigger: { trigger: h, start: 'top 100%', end: 'top 45%', scrub: .4 } }));
   gsap.fromTo('#b-row button', { yPercent: i => 45 + (i % 3) * 22 }, { yPercent: 0, stagger: .05, ease: 'power2.out', scrollTrigger: { trigger: '#bolivia', start: 'top 75%', end: 'top 5%', scrub: .5 } });
-  gsap.fromTo('.phone', { rotation: 9, y: 120 }, { rotation: -3, y: 0, ease: 'none', scrollTrigger: { trigger: '#reservas', start: 'top 90%', end: 'top 10%', scrub: .6 } });
+  gsap.fromTo('.h-nos img', { scale: 1.22 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.h-nos', start: 'top bottom', end: 'bottom top', scrub: .4 } });
   gsap.fromTo('footer>img', { yPercent: 45, scale: .8 }, { yPercent: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: 'footer', start: 'top bottom', end: 'bottom bottom', scrub: .4 } });
 }
 
-/* ---------- routing between landing and store ---------- */
-let route = null, homeY = 0;
-function nav(first) {
-  const h = location.hash.slice(1) || 'inicio', isS = h.startsWith('tienda'), was = route; route = isS ? 'store' : 'home';
-  const swap = () => { $('#home').hidden = isS; $('#store').hidden = !isS; root.classList.toggle('in-store', isS); if (gl) gl.active = !isS; $('#build').inert = sheet.matches || isS; if (isS) { show(h.slice(7), pendingQ); pendingQ = null; to(0, true); scrollTo(0, 0); } else { ScrollTrigger.refresh(); const t = h !== 'inicio' && document.getElementById(h); lenis?.resize(); to(t || (was === 'store' && !location.hash ? homeY : 0), true); } };
-  if (first || was === route || reduced) { if (was === route && !isS) { const t = document.getElementById(h); to(h === 'inicio' || !t ? 0 : t); return; } if (was === route) { show(h.slice(7), pendingQ); pendingQ = null; return; } swap(); return; }
-  if (isS) homeY = scrollY; gsap.timeline().set('#wipe', { display: 'block', yPercent: 100, borderRadius: '50% 50% 0 0 / 18vh 18vh 0 0' }).to('#wipe', { yPercent: 0, borderRadius: '0% 0% 0 0 / 0vh 0vh 0 0', duration: .5, ease: 'power3.in' }).add(swap).to('#wipe', { yPercent: -100, duration: .6, ease: 'power3.out' }, '+=.06').set('#wipe', { display: 'none' });
+/* ---------- pages ---------- */
+const VIEWS = { home: '#home', tienda: '#store', producto: '#store', nosotros: '#nosotros', eventos: '#eventos', sucursales: '#sucursales', nada: '#nada' }; let route = null, homeY = 0, pushed = false, wiping = null;
+const TITLES = { home: 'De Licor Santa Cruz, supermercado de bebidas', nosotros: 'Nuestra historia', eventos: 'Bebidas para eventos', sucursales: 'Sucursales y horarios', nada: 'No encontramos esa página' };
+function parse() { const [a = '', b = ''] = location.pathname.split('/').filter(Boolean); const v = a ? (a in VIEWS && a !== 'home' && a !== 'nada' ? a : 'nada') : 'home'; return { v: v === 'tienda' && b && !(b in AISLES) || v === 'producto' && !P.has(parseInt(b)) ? 'nada' : v, b }; }
+export function go(url, y) { const same = new URL(url, location.href).pathname === location.pathname; if (new URL(url, location.href).href !== location.href) history.pushState(null, '', url); nav(false, same, y); }
+function enter(v, b, first) {
+  if (v === 'producto') { const p = P.get(parseInt(b)); if (first || route !== '#store') show(p.a); document.title = `${p.n} | De Licor Santa Cruz`; view(p.id, $(`#grid [data-id="${p.id}"] .card-im`), () => { if (parse().v !== 'producto') return; if (pushed) { pushed = false; history.back(); } else { history.replaceState(null, '', '/tienda/' + p.a); nav(); } }); return; }
+  closeLayer($('#pv')); if (v === 'tienda') { show(b); document.title = `${b ? AISLES[b] : 'Tienda'} | De Licor Santa Cruz`; } else document.title = v === 'home' ? TITLES.home : `${TITLES[v]} | De Licor Santa Cruz`; if (v === 'nosotros') showNosotros();
 }
-let pendingQ = null; addEventListener('hashchange', () => nav());
+function nav(first, same) {
+  const { v, b } = parse(), sel = VIEWS[v], was = route, hash = location.hash.slice(1), spot = () => hash && document.getElementById(hash); $$('#top nav a,#menu a').forEach(a => a.pathname !== '/' && (location.pathname + '/').startsWith(a.pathname + '/') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (sel === was) { enter(v, b); if (v === 'home' || same && v !== 'tienda' && v !== 'producto') to(spot() || 0); else if (v === 'tienda' && !same) to(0, true); return; }
+  if (was === '#home') homeY = scrollY;
+  const swap = () => { for (const s of new Set(Object.values(VIEWS))) $(s).hidden = s !== sel; root.classList.toggle('inner', sel !== '#home'); root.classList.toggle('in-store', sel === '#store'); if (gl) gl.active = sel === '#home'; $('#build').inert = sheet.matches || sel !== '#home'; enter(v, b, true); route = sel; lenis?.resize(); ScrollTrigger.refresh(); to(spot() || (sel === '#home' && back ? homeY : 0), true); back = false; if (!first) { const h = $(sel + ' h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } };
+  if (first || reduced) { swap(); return; } wiping?.progress(1);
+  wiping = gsap.timeline({ onComplete: () => wiping = null }).set('#wipe', { display: 'block', yPercent: 100, borderRadius: '50% 50% 0 0 / 18vh 18vh 0 0' }).to('#wipe', { yPercent: 0, borderRadius: '0% 0% 0 0 / 0vh 0vh 0 0', duration: .45, ease: 'power3.in' }).add(swap).to('#wipe', { yPercent: -100, duration: .55, ease: 'power3.out' }, '+=.05').set('#wipe', { display: 'none' });
+}
+let back = false; history.scrollRestoration = 'manual'; addEventListener('popstate', () => { back = true; pushed = false; nav(); });
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); nav(); }
-  const ad = e.target.closest('[data-add]'); if (ad) { const c = ad.closest('.card,.v,li'); add(+ad.dataset.add, 1, ad.dataset.from ? $(ad.dataset.from) : c?.querySelector('.lit,.sp,.ph')); ad.classList.add('ok'); setTimeout(() => ad.classList.remove('ok'), 900); return; }
-  const v = e.target.closest('[data-view]'); if (v) view(v.dataset.view, v);
+  const a = e.target.closest('a[href^="/"]'); if (a && !a.target && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.button && !a.pathname.startsWith('/admin')) { e.preventDefault(); $$('.layer.on').forEach(l => { if (l.id !== 'age' && !(l.id === 'pv' && a.pathname.startsWith('/producto/'))) closeLayer(l); }); if (a.dataset.type) $(`#r-type input[value="${a.dataset.type}"]`)?.click(); if (a.pathname.startsWith('/producto/')) { if (location.pathname.startsWith('/producto/')) { history.replaceState(null, '', a.pathname); nav(); return; } pushed = true; } go(a.getAttribute('href')); return; }
+  const ad = e.target.closest('[data-add]'); if (ad) { const c = ad.closest('.card,.v,li'); add(+ad.dataset.add, 1, ad.dataset.from ? $(ad.dataset.from) : c?.querySelector('.lit,.sp,.ph')); ad.classList.add('ok'); setTimeout(() => ad.classList.remove('ok'), 900); }
 });
+$('.skip').onclick = e => { e.preventDefault(); const h = $(route + ' h1'); h.tabIndex = -1; h.focus(); };
 $('#cart-btn').onclick = openCart; $('#menu-btn').onclick = () => openLayer($('#menu')); $('#lia-btn').onclick = () => openLia();
-$('#find').onclick = () => { if (route !== 'store') location.hash = 'tienda'; setTimeout(() => $('#store-q').focus(), route === 'store' ? 0 : 750); };
+$('#find').onclick = () => { const s = route === '#store'; if (!s) go('/tienda'); setTimeout(() => $('#store-q').focus(), s ? 0 : 750); };
 const hd = $('#top'); let ly = 0; addEventListener('scroll', () => { const y = scrollY; hd.classList.toggle('up', y > ly && y > 300); hd.classList.toggle('solid', y > innerHeight * .8); root.classList.toggle('past', y > innerHeight * .35); ly = y; }, { passive: true });
 
 (async () => {
-  await loadCatalog(); badge(); initStore(); world(0); sections(); cabinet(); await import('./reservas.js'); try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); } catch { /* fonts are optional */ }
+  await loadCatalog(); prune(P); hero.hidden = !WORLDS.length; badge(); initStore(); initNosotros(); if (WORLDS.length) { makeThumbs(); world(0); } sections(); cabinet(); await import('./reservas.js'); try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); } catch { /* fonts are optional */ }
   motion(); nav(true); root.classList.add('ready');
   if (!store.get('dl-18', false)) { openLayer($('#age')); $('#age-y').onclick = () => { store.set('dl-18', true); closeLayer($('#age')); gl?.go(cur, 1); }; $('#age-n').onclick = () => { $('#age-t').textContent = 'Te esperamos a los 18'; $('#age-m').textContent = 'Mientras tanto, esta tienda es solo para mayores de edad.'; $('#age>div').remove(); }; }
-  try { const { createHero } = await import('./scene.js'); gl = createHero($('#gl'), WORLDS, { lite: !fine || innerWidth < 900, reduced }); window.__gl = gl; gl.active = route === 'home'; gl.go(cur, 1); } catch (e) { console.warn('3D no disponible', e); hero.classList.add('no3d'); hero.insertAdjacentHTML('beforeend', `<img class="flat" alt="">`); const f = () => $('.flat').src = `./img/hero/${WORLDS[cur].id}.webp`; f(); new MutationObserver(f).observe($('#copy h1'), { childList: true }); }
+  if (WORLDS.length) try { const { createHero } = await import('./scene.js'); gl = createHero($('#gl'), WORLDS, { lite: !fine || innerWidth < 900, reduced }); window.__gl = gl; gl.active = route === '#home'; gl.go(cur, 1); } catch (e) { console.warn('3D no disponible', e); hero.classList.add('no3d'); hero.insertAdjacentHTML('beforeend', `<img class="flat" alt="">`); const f = () => $('.flat').src = `/img/hero/${WORLDS[cur].id}.webp`; f(); new MutationObserver(f).observe($('#copy h1'), { childList: true }); }
 })();

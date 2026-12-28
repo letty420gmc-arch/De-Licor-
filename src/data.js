@@ -26,13 +26,18 @@ export const COMBOS = [[75374, 'Fernet con Coca'], [75377, 'Gin rosado'], [75392
 export const BOLIVIA = [
   [57653, 1, 'Singani', 'Uva moscatel de altura. La base del chuflay.'], [72919, .8, 'Gin', 'Un gin boliviano con la ciudad pintada en la botella.'], [59467, .98, 'Gin', 'La versión andina de La República.'], [66325, .84, 'Gin', 'Dharma con un toque picante.'], [73221, .93, 'Gin', 'Insurgente de pomelo, para un gin tonic distinto.'], [66326, .84, 'Gin', 'Dharma cítrico, fresco y directo.'], [62591, .98, 'Gin', 'La versión amazónica de La República.'], [73179, .93, 'Gin', 'Insurgente de frutos del bosque.'], [69992, .84, 'Gin', 'Dharma de frutos rojos.'], [57655, 1, 'Singani', 'El clásico de etiqueta roja. Rinde para todos.'],
 ];
-export const AISLES = { combos: 'Combos', whisky: 'Whisky', ron: 'Ron', gin: 'Gin', vodka: 'Vodka', singani: 'Singani', tequila: 'Tequila', vinos: 'Vinos', espumantes: 'Espumantes', cervezas: 'Cervezas', licores: 'Licores', cocteleria: 'Coctelería', bebidas: 'Bebidas y snacks', otros: 'Juegos y más' };
-export const TINT = { combos: '#ffe92e', whisky: '#ffcf8a', ron: '#ffb59a', gin: '#a9dcff', vodka: '#cfe0ff', singani: '#d3ec86', tequila: '#ffd45c', vinos: '#f5a9b8', espumantes: '#ffe39a', cervezas: '#ffd23f', licores: '#ffc1a1', cocteleria: '#ffb0cb', bebidas: '#b7ecc9', otros: '#d6d9f5' };
+export const AISLES = { combos: 'Combos', whisky: 'Whisky', ron: 'Ron', gin: 'Gin', vodka: 'Vodka', singani: 'Singani', tequila: 'Tequila', vinos: 'Vinos', espumantes: 'Espumantes', cervezas: 'Cervezas', licores: 'Licores', cocteleria: 'Coctelería', bebidas: 'Bebidas y snacks', otros: 'Juegos y más', tabaco: 'Tabaco y vapeo' };
+export const TINT = { combos: '#ffe92e', whisky: '#ffcf8a', ron: '#ffb59a', gin: '#a9dcff', vodka: '#cfe0ff', singani: '#d3ec86', tequila: '#ffd45c', vinos: '#f5a9b8', espumantes: '#ffe39a', cervezas: '#ffd23f', licores: '#ffc1a1', cocteleria: '#ffb0cb', bebidas: '#b7ecc9', otros: '#d6d9f5', tabaco: '#dfe3ea' };
 // Hours come from each branch's Google Maps listing (Dec 2026), minutes from midnight; index 0 is Sunday.
 const std = [[600, 1320], ...Array(6).fill([540, 1440])];
 export const BRANCHES = [
   { id: 'lasalle', name: 'La Salle', addr: '2do anillo, Av. Cristóbal de Mendoza y Av. La Salle', wa: '59176688887', hours: [[600, 1320], [540, 1440], [540, 1440], [540, 1440], [540, 1440], [540, 1470], [540, 1470]], map: 'DeLicor+La+Salle+Santa+Cruz+de+la+Sierra' },
   { id: 'velarde', name: 'Velarde', addr: 'Av. Velarde esq. Ana Barba 414', wa: '59176870000', hours: std, map: 'DeLicor+Velarde+Santa+Cruz+de+la+Sierra' },
   { id: 'banzer', name: 'Banzer', addr: 'Av. Cristo Redentor, entre 5to y 6to anillo', wa: '59164542662', hours: [[600, 1440], ...Array(6).fill([540, 1440])], map: 'DeLicor+Banzer+Santa+Cruz+de+la+Sierra' },
-  { id: 'remanso', name: 'Remanso', addr: 'Zona El Remanso', wa: '59176677888', hours: null, map: 'DeLicor+Remanso+Santa+Cruz+de+la+Sierra' },
+  { id: 'remanso', name: 'Remanso', addr: 'Zona El Remanso', wa: '59176677888', hours: std, map: 'DeLicor+Remanso+Santa+Cruz+de+la+Sierra' },
 ];
+
+export const ORIGINS = [['Escocia', 57777, 'Blended y single malts, de la barra al regalo grande.'], ['México', 63216, 'Agave azul, reposado con paciencia.'], ['Francia', 62828, 'Champagne para los días que se cuentan después.'], ['Guatemala', 62444, 'Ron añejado en las alturas.'], ['Italia', 59395, 'El naranja que abre la tarde.'], ['Bolivia', 57653, 'Singani de altura, el nuestro.']];
+export const OCC = [['asado', 'Asado', 'Cerveza helada, un tinto con cuerpo y hielo de sobra.', 58137, '#ffb59a'], ['boda', 'Boda', 'Espumante para el brindis y barra completa para la pista.', 57711, '#ffe39a'], ['empresa', 'Evento de empresa', 'Cantidades claras y una cotización por escrito.', 57785, '#a9dcff']];
+// Sold out or hidden bottles leave the showcase by themselves.
+export function prune(P) { const ok = i => P.has(i) && !P.get(i).x, cut = (L, f) => { for (let k = L.length; k--;) if (!f(L[k])) L.splice(k, 1); }; cut(WORLDS, w => ok(w.id)); WORLDS.forEach(w => { cut(w.extra, e => ok(e[0])); cut(w.mix, e => !e[0] || ok(e[0])); }); for (const L of [VITRINA, COMBOS, BOLIVIA]) cut(L, x => ok(x[0])); }

@@ -33,7 +33,7 @@ export function createHero(canvas, worlds, { lite, reduced }) {
       gl_FragColor=vec4(c,a*op);}`,
     }));
     m.renderOrder = 1; m.userData.u = u;
-    m.userData.ready = new Promise(res => loader.load(`./img/hero/${w.id}.webp`, t => {
+    m.userData.ready = new Promise(res => loader.load(`/img/hero/${w.id}.webp`, t => {
       t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.generateMipmaps = true; const im = t.image, c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 128, 256);
       const d = g.getImageData(0, 0, 128, 256).data, e = new Uint8Array(256 * 4); for (let y = 0; y < 256; y++) { let a = 127, b = 0; for (let x = 0; x < 128; x++) if (d[(y * 128 + x) * 4 + 3] > 100) { a = Math.min(a, x); b = Math.max(b, x); } const k = (255 - y) * 4; e[k] = a * 2; e[k + 1] = b * 2 + 1; e[k + 3] = 255; }
       const et = new THREE.DataTexture(e, 1, 256); et.magFilter = et.minFilter = THREE.LinearFilter; et.needsUpdate = true; u.map.value = t; u.edge.value = et; m.scale.set(im.width / im.height, 1, 1); res();

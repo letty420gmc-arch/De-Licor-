@@ -4,3 +4,5 @@ dist
 .env*
 cook/refs/
 cook/stills/
+.wrangler/
+.dev.vars*

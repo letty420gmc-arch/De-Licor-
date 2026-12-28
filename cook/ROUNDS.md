@@ -25,3 +25,9 @@ Gate: stills not yet approved by the owner. There is no offline final render, th
 - Fresh context critic scores: not run. All visual judgement above is the builder's own.
 - Frame rate on a real phone or GPU: not measured.
 - Safari and Firefox: not tested.
+
+## Full website and backend
+- One landing page became six pages with real addresses, plus `/admin`.
+- Checked: store, checkout, booking and page suite; admin and API suite; WebGL suite. Screens reviewed at 1440 and 390 px.
+- Bug found and fixed: Enter on a large price change dismissed its own confirmation.
+- Not measured: real phones, Safari, Firefox, live AI answers.
