@@ -76,7 +76,7 @@ function sections() {
 }
 let cc = -1; function combo(i, first) {
   if (i === cc) return; cc = i; const [id, n] = COMBOS[i], p = P.get(id); $$('#c-list button').forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.classList.toggle('on', k === i); });
-  const s = $('#c-stage'); s.innerHTML = `<img src="/img/combo/${id}.webp" alt="${esc(p.n)}" ${first ? 'loading="lazy"' : ''}><div><h3>${n}</h3><p>${esc(p.n)}</p><button class="btn big" data-add="${id}" data-from="#c-stage img">Agregar ${bs(p.p)}</button></div>`;
+  const s = $('#c-stage'); s.innerHTML = `<img src="/img/combos/${id}.webp" alt="${esc(p.n)}" ${first ? 'loading="lazy"' : ''}><div><h3>${n}</h3><p>${esc(p.n)}</p><button class="btn big" data-add="${id}" data-from="#c-stage img">Agregar ${bs(p.p)}</button></div>`;
   if (!first && !reduced) gsap.fromTo($('img', s), { scale: .82, rotation: -5, y: 40 }, { scale: 1, rotation: 0, y: 0, duration: .7, ease: 'back.out(1.7)' });
 }
 let bc = -1; function boli(i) { if (i === bc) return; bc = i; const [id, , k, t] = BOLIVIA[i], p = P.get(id); $$('#b-row button').forEach((b, x) => { b.classList.toggle('on', x === i); }); $('#b-info').innerHTML = `<h3>${esc(p.n)}</h3><p>${t}</p><div><b>${bs(p.p)}</b><button class="btn sm" data-add="${id}" data-from="#b-row .on img">Agregar</button></div>`; if (!reduced) gsap.fromTo('#b-info h3', { fontStretch: '60%' }, { fontStretch: '100%', duration: .6, ease: 'expo.out' }); }

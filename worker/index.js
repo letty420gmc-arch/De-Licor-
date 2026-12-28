@@ -63,7 +63,7 @@ async function admin(r, env, path) {
   }
   x = /^products\/(\d+)\/photo$/.exec(path);
   if (x && m === 'PUT') {
-    const b = new Uint8Array(await r.arrayBuffer()), t = b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP' ? 'image/webp' : ''; if (!t || b.length > 400000) throw new Bad('Usá una foto JPG o WebP de menos de 400 KB');
+    const b = new Uint8Array(await r.arrayBuffer()), t = b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP' ? 'image/webp' : b[0] === 0x89 && String.fromCharCode(...b.slice(1, 4)) === 'PNG' ? 'image/png' : ''; if (!t || b.length > 1500000) throw new Bad('Usá una foto JPG, PNG o WebP de menos de 1,5 MB');
     const v = rnd(4), u = await db.prepare('UPDATE products SET img=? WHERE id=?').bind(v, +x[1]).run(); if (!u.meta.changes) throw new Bad('Ese producto ya no existe', 404); await db.prepare('INSERT INTO photos(pid,type,data) VALUES(?,?,?) ON CONFLICT(pid) DO UPDATE SET type=excluded.type,data=excluded.data').bind(+x[1], t, b.buffer).run(); await publish(db); return J({ img: v });
   }
   if (path === 'bulk' && m === 'POST') {

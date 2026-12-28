@@ -1,9 +1,10 @@
 """Builds the catalogue JSON, image sheets and bottle cutouts from the raw Odoo export.
-usage: python3 tools/build_assets.py <raw_dir> (keep_all.json, cat/<id>, cutout/<id>.png, logo_hi.png, ref/i7149.png)"""
+usage: python3 tools/build_assets.py <raw_dir> (keep_all.json, cat/<id>, cutout/<id>.png, logo_hi.png, ref/i7149.png)
+The sheets are written on white to <raw_dir>/sheets; then run tools/cutouts.py <model> <raw_dir>/sheets public/img/p to make them transparent."""
 import json,re,sys,os
 import numpy as np
 from PIL import Image,ImageFilter
-R=sys.argv[1]; P=json.load(open(f'{R}/keep_all.json')); OUT='public'
+R=sys.argv[1]; P=json.load(open(f'{R}/keep_all.json')); OUT='public'; os.makedirs(f'{R}/sheets',exist_ok=True)
 AISLE=[('accesorios-fumar','tabaco'),('ofertas','combos'),('licores-singani','singani'),('whisky','whisky'),('tequilas','tequila'),('licores-gin','gin'),('licores-rones','ron'),('licores-vodka','vodka'),
  ('vinos-espumosos','espumantes'),('vinos-champana','espumantes'),('sidra','espumantes'),('vinos','vinos'),('cervezas','cervezas'),('cocteleria','cocteleria'),('bebidas','bebidas'),('licores','licores'),('otros','otros'),('para-regalar','otros'),('premium','licores'),('miniaturas','licores')]
 ORDER=['combos','whisky','ron','gin','vodka','singani','tequila','vinos','espumantes','cervezas','licores','cocteleria','bebidas','otros','tabaco']
@@ -69,10 +70,10 @@ for r in rows:
         im=im.crop(bb); s=min((C-28)/im.width,(C-20)/im.height); im=im.resize((max(1,int(im.width*s)),max(1,int(im.height*s))),Image.LANCZOS)
     t=np.asarray(im).astype('f4'); t=np.clip((t-0)/(250)*255,0,255).astype('u1'); im=Image.fromarray(t)
     if idx%(N*N)==0:
-        if sheet: sheet.save(f'{OUT}/img/s/{idx//(N*N)-1}.webp',quality=80,method=6)
+        if sheet: sheet.save(f'{R}/sheets/{idx//(N*N)-1}.webp',quality=80,method=6)
         sheet=Image.new('RGB',(C*N,C*N),'white')
     q=idx%(N*N); sheet.paste(im,(q%N*C+(C-im.width)//2,q//N*C+(C-im.height)//2)); r['i']=idx; idx+=1
-sheet.save(f'{OUT}/img/s/{(idx-1)//(N*N)}.webp',quality=80,method=6)
+sheet.save(f'{R}/sheets/{(idx-1)//(N*N)}.webp',quality=80,method=6)
 out=[{k:v for k,v in r.items() if k in('id','n','v','p','a','s','pr','i') and v not in(None,[],0) or k=='i'} for r in rows]
 open(f'{OUT}/data/catalogo.json','w').write('[\n'+',\n'.join(json.dumps({k:v for k,v in o.items() if k not in('k','raw')},ensure_ascii=False,separators=(',',':')) for o in out)+'\n]')
 print(len(out),'products',noimg,'without photo',idx//16+1,'sheets')

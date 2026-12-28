@@ -28,6 +28,7 @@ Local secrets go in `.dev.vars` (`ADMIN_INITIAL_PASSWORD`, `PEPPER`), which git 
 ```bash
 node tools/test.cjs                      # store, checkout, booking, assistant, phone and tablet
 GL=1 ONLY=0 node tools/test.cjs          # the same first suite with WebGL on
+node tools/test-devices.cjs              # product images and layout on 9 phones, tablets and desktops (URL=... for the live site)
 tools/reset-local.sh && PW=<initial password> node tools/test-admin.cjs   # admin and API, local only
 ```
 

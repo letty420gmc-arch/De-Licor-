@@ -7,7 +7,7 @@ export const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const P = new Map(); export let ALL = [];
 export async function loadCatalog() { ALL = (await (await fetch('/data/catalogo.json')).json()).filter(p => !p.off); ALL.forEach(p => { p.k = norm(p.n + ' ' + p.a + ' ' + (p.s || []).join(' ')); P.set(p.id, p); }); return ALL; }
-export const thumb = (p, cls = '') => p.im ? `<span class="sp own ${cls}" role="img" aria-label="${esc(p.n)}" style="background-image:url(/foto/${p.id}?v=${p.im})"></span>` : p.i < 0 ? `<span class="ph ${cls}">Foto en camino</span>` : `<span class="sp ${cls}" role="img" aria-label="${esc(p.n)}" style="background-image:url(/img/s/${p.i >> 4}.webp);background-position:${(p.i % 4) * 100 / 3}% ${((p.i % 16) >> 2) * 100 / 3}%"></span>`;
+export const thumb = (p, cls = '') => p.im ? `<span class="sp own ${cls}" role="img" aria-label="${esc(p.n)}" style="background-image:url(/foto/${p.id}?v=${p.im})"></span>` : p.i < 0 ? `<span class="ph ${cls}">Foto en camino</span>` : `<span class="sp ${cls}" role="img" aria-label="${esc(p.n)}" style="background-image:url(/img/p/${p.i >> 4}.webp);background-position:${(p.i % 4) * 100 / 3}% ${((p.i % 16) >> 2) * 100 / 3}%"></span>`;
 export const slug = p => `/producto/${p.id}-${norm(p.n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 export const cost = p => (p.w ? `<s>${bs(p.w)}</s> ` : '') + bs(p.p);
 export const wa = (num, text) => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
