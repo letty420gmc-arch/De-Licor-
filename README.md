@@ -4,14 +4,27 @@ Website, online store, assistant (LÍA) and price editor for De Licor. Vite fron
 
 | Page | What it does |
 |---|---|
-| `/` | Home: 3D hero, combos, Bolivian spirits, aisles |
-| `/tienda`, `/tienda/<pasillo>`, `/producto/<id>` | Store, search, filters, product links to share |
-| `/nosotros` | Story (text editable in the admin) |
-| `/eventos` | Event calculator and WhatsApp booking |
-| `/sucursales` | Branches, hours, questions |
-| `/admin` | Prices, sold out, hidden, new products, photos, aisle-wide changes, history with undo |
+| `/` | Shelves with prices, today's combo, last order, Google ratings |
+| `/tienda`, `/tienda/<pasillo>`, `/producto/<id>` | Aisles, search, filters (kept in the address), product with sizes and price per litre |
+| `/armar` | 3D combo builder; the only page that loads Three.js |
+| `/pedidos`, `/pedido/<token>` | Past orders on this device, live status, QR payment, order again |
+| `/eventos`, `/sucursales`, `/nosotros` | Event calculator, branches and hours, story |
+| `/privacidad`, `/terminos` | Legal texts |
+| `/tienda/tabaco` | Adults only, plain list, never in search or on the home page; can be switched off in the panel |
+| `/admin` | Orders, prices and products, sales, delivery zones, QR, change history |
 
-Orders and bookings open WhatsApp with the message written. The site takes no payments: delivery is QR or cash, card is for branch pickup.
+## How an order works
+
+1. The customer confirms on the site. The Worker checks prices, stock, hours and the delivery fee against the database, saves the order and gives it a number.
+2. The customer sends it to the branch on WhatsApp with one tap. If the server is down, the same message still goes to WhatsApp without a number.
+3. The branch moves it along in `/admin` (confirmed, preparing, on its way, delivered). The customer's page follows by itself.
+4. The site never charges: it shows the shop's own bank QR and the exact total, and the branch ticks "Pago recibido" after checking the bank.
+
+Delivery zones, fees and times are set in `/admin`, tab Entregas. With no zones, the site says the fee is to be confirmed. Name, phone, address and note are erased from orders after a year.
+
+## Where things are
+
+`src/shared.js`, `grupos.js`, `buscar.js` and `sucursales.js` have no page code, so the Worker and the tests use them too. `worker/pedidos.js` holds orders, settings and sales; `worker/index.js` the catalogue, panel, LÍA and page headers. Bottle pictures in `public/img/b` are cut from `tools/hojas` with `tools/recortes.py`. The build writes share pictures to `public/img/og`.
 
 ## Run it
 
@@ -26,10 +39,11 @@ Local secrets go in `.dev.vars` (`ADMIN_INITIAL_PASSWORD`, `PEPPER`), which git 
 ## Test
 
 ```bash
-node tools/test.cjs                      # store, checkout, booking, assistant, phone and tablet
-GL=1 ONLY=0 node tools/test.cjs          # the same first suite with WebGL on
-node tools/test-devices.cjs              # product images and layout on 9 phones, tablets and desktops (URL=... for the live site)
-tools/reset-local.sh && PW=<initial password> node tools/test-admin.cjs   # admin and API, local only
+tools/reset-local.sh                     # fresh local database, then start the server
+node tools/test.cjs                      # search, filters, checkout, tracking, server rules, LÍA, builder, events
+GL=1 ONLY=5 node tools/test.cjs          # the builder with WebGL on
+node tools/test-devices.cjs              # pictures and layout on 9 phones, tablets and computers (URL=... for the live site)
+PW=<initial password> node tools/test-admin.cjs   # panel, orders, zones, QR, sales; run it last, local only
 ```
 
 ## Deploy

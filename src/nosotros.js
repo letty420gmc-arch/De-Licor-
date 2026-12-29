@@ -1,7 +1,9 @@
+import './paginas.css';
 import { $, $$, ALL, P, bs, esc, reduced, slug } from './core.js';
 import { ORIGINS } from './data.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+gsap.registerPlugin(ScrollTrigger);
 let built = false, wc = -1; const S = { y: 560, t: 0, on: false };
 export async function initNosotros() {
   $('#no-n').textContent = `${ALL.length} productos nacionales e importados en línea.`;

@@ -1,6 +1,6 @@
 """Builds the catalogue JSON, image sheets and bottle cutouts from the raw Odoo export.
 usage: python3 tools/build_assets.py <raw_dir> (keep_all.json, cat/<id>, cutout/<id>.png, logo_hi.png, ref/i7149.png)
-The sheets are written on white to <raw_dir>/sheets; then run tools/cutouts.py <model> <raw_dir>/sheets public/img/p to make them transparent."""
+The sheets are written on white to <raw_dir>/sheets; then run tools/cutouts.py <model> <raw_dir>/sheets tools/hojas to make them transparent."""
 import json,re,sys,os
 import numpy as np
 from PIL import Image,ImageFilter

@@ -28,15 +28,21 @@ export const BOLIVIA = [
 ];
 export const AISLES = { combos: 'Combos', whisky: 'Whisky', ron: 'Ron', gin: 'Gin', vodka: 'Vodka', singani: 'Singani', tequila: 'Tequila', vinos: 'Vinos', espumantes: 'Espumantes', cervezas: 'Cervezas', licores: 'Licores', cocteleria: 'Coctelería', bebidas: 'Bebidas y snacks', otros: 'Juegos y más', tabaco: 'Tabaco y vapeo' };
 export const TINT = { combos: '#ffe92e', whisky: '#ffcf8a', ron: '#ffb59a', gin: '#a9dcff', vodka: '#cfe0ff', singani: '#d3ec86', tequila: '#ffd45c', vinos: '#f5a9b8', espumantes: '#ffe39a', cervezas: '#ffd23f', licores: '#ffc1a1', cocteleria: '#ffb0cb', bebidas: '#b7ecc9', otros: '#d6d9f5', tabaco: '#dfe3ea' };
-// Hours come from each branch's Google Maps listing (Dec 2026), minutes from midnight; index 0 is Sunday.
-const std = [[600, 1320], ...Array(6).fill([540, 1440])];
-export const BRANCHES = [
-  { id: 'lasalle', name: 'La Salle', addr: '2do anillo, Av. Cristóbal de Mendoza y Av. La Salle', wa: '59176688887', hours: [[600, 1320], [540, 1440], [540, 1440], [540, 1440], [540, 1440], [540, 1470], [540, 1470]], map: 'DeLicor+La+Salle+Santa+Cruz+de+la+Sierra' },
-  { id: 'velarde', name: 'Velarde', addr: 'Av. Velarde esq. Ana Barba 414', wa: '59176870000', hours: std, map: 'DeLicor+Velarde+Santa+Cruz+de+la+Sierra' },
-  { id: 'banzer', name: 'Banzer', addr: 'Av. Cristo Redentor, entre 5to y 6to anillo', wa: '59164542662', hours: [[600, 1440], ...Array(6).fill([540, 1440])], map: 'DeLicor+Banzer+Santa+Cruz+de+la+Sierra' },
-  { id: 'remanso', name: 'Remanso', addr: 'Zona El Remanso', wa: '59176677888', hours: std, map: 'DeLicor+Remanso+Santa+Cruz+de+la+Sierra' },
+// What each ready-made combo contains, only where the sizes are certain. The home and product pages use it to show the saving.
+export const PARTS = { 75392: [59395, 61710, 58322], 75393: [59395, 58999, 58322], 75377: [66182, 58247, 58247, 58322], 75385: [57594, 58253, 58322], 75397: [58466, 58256, 58322], 75375: [71094, 58253, 58322], 75386: [57604, 58253, 58322], 75387: [62109, 58247, 58247, 58322], 75408: [72547, 58253, 58322], 75399: [57650, 58247, 58247, 58322], 75391: [66364, 58253, 58322], 75400: [57702, 58256, 58322], 75402: [66182, 61931, 61931, 61931, 61931, 58322] };
+// Offer at the top of the home page: the first one in stock is shown.
+export const PORTADA = [[75392, 'Spritz para la previa', 'Aperol, espumante brut y hielo.'], [75386, 'Ron Solera, Coca y hielo', 'Bacardi Solera de 750 ml, Coca Cola de 2 litros y hielo.'], [75385, 'Cuba libre para todos', 'Havana Club Reserva, Coca Cola de 2 litros y hielo.']];
+// Shelves of the home page: title, link text, link, product ids in order.
+export const ESTANTES = [
+  ['Cervezas', 'Ver cervezas', '/tienda/cervezas', [70795, 70796, 75010, 58127, 58126, 62771, 70054, 66144]],
+  ['Hecho en Bolivia', 'Ver singani', '/tienda/singani', [57653, 57655, 70397, 72919, 59467, 66326, 73221, 63435]],
+  ['Botellas de siempre', 'Ver whisky', '/tienda/whisky', [57804, 57797, 59349, 57774, 59395, 57614, 57622, 66745]],
+  ['Vinos para la mesa', 'Ver vinos', '/tienda/vinos', [57933, 58442, 58052, 57868, 58070, 62359, 57852, 57711]],
+  ['Para acompañar', 'Ver bebidas y snacks', '/tienda/bebidas', [58322, 58264, 58253, 58247, 58256, 62949, 58366, 59040]],
 ];
-
+// Recipes offered on the product page: aisle, title, what to add.
+export const RECETA = { singani: ['Hacelo chuflay', [58264, 58322]], ron: ['Hacelo cuba libre', [58253, 58322]], gin: ['Hacelo gin tonic', [58247, 58322]], vodka: ['Hacelo con Sprite', [58256, 58322]], tequila: ['Hacelo trago largo', [58256, 58322]], whisky: ['Hacelo highball', [58264, 58322]], licores: ['Para servirlo', [58253, 58322]], espumantes: ['Hacelo spritz', [59395, 58322]] };
+export { BRANCHES } from './sucursales.js';
 export const ORIGINS = [['Escocia', 57777, 'Blended y single malts, de la barra al regalo grande.'], ['México', 63216, 'Agave azul, reposado con paciencia.'], ['Francia', 62828, 'Champagne para los días que se cuentan después.'], ['Guatemala', 62444, 'Ron añejado en las alturas.'], ['Italia', 59395, 'El naranja que abre la tarde.'], ['Bolivia', 57653, 'Singani de altura, el nuestro.']];
 export const OCC = [['asado', 'Asado', 'Cerveza helada, un tinto con cuerpo y hielo de sobra.', 58137, '#ffb59a'], ['boda', 'Boda', 'Espumante para el brindis y barra completa para la pista.', 57711, '#ffe39a'], ['empresa', 'Evento de empresa', 'Cantidades claras y una cotización por escrito.', 57785, '#a9dcff']];
 // Sold out or hidden bottles leave the showcase by themselves.

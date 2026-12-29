@@ -1,7 +1,7 @@
 // Product background shown in the store: origin, alcohol, short story, how to serve.
 // Matched by name, so new sizes and new products added in /admin pick up their brand by themselves.
 // Rule: a line only claims what is well established for the brand. Unknown makers get a style note and "Ver etiqueta", never a guess.
-import { norm } from './core.js';
+import { norm } from './shared.js';
 // [words that start or appear in the name, origin, alcohol (number, 'a a b' range or 0 = check the label), text]
 const B = [
   // whisky and friends

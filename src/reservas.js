@@ -1,5 +1,6 @@
-import { $, $$, bs, branch, icon, status, store, wa } from './core.js';
-import { BRANCHES } from './data.js';
+import './paginas.css';
+import { $, $$, P, bs, branch, icon, status, store, wa } from './core.js';
+import { BRANCHES, OCC } from './data.js';
 import { gsap } from 'gsap';
 const T = { asado: ['Asado', .35, .5, .15], boda: ['Boda', .35, .25, .4], quince: ['15 años', .3, .3, .4], cumple: ['Cumpleaños', .45, .15, .4], empresa: ['Evento de empresa', .4, .35, .25], previa: ['Previa', .5, 0, .5] };
 const d = store.get('dl-event', { type: 'cumple', people: 30, hours: 5, date: '', branch: 'lasalle', name: '', note: '' }), f = $('#rf'); let st = 0;
@@ -20,3 +21,4 @@ f.addEventListener('input', sync); f.addEventListener('submit', e => e.preventDe
 $('#r-next').addEventListener('click', () => { if (st === 1 && !d.date) { $('#r-date-e').hidden = false; f.elements.date.focus(); return; } $('#r-date-e').hidden = true; go(st + 1); $$('.rs', f)[st].querySelector('h3').focus({ preventScroll: true }); }); $('#r-prev').addEventListener('click', () => go(st - 1));
 $('#r-go').addEventListener('click', e => { const ok = !!d.name.trim(); $('#r-name-e').hidden = ok; if (!ok) { e.preventDefault(); f.elements.name.focus(); } });
 go(0); sync();
+$('#o-list').innerHTML = OCC.map(([k, n, t, id, c]) => `<a href="/eventos#reservas" data-type="${k}" style="--t:${c}"><h3>${n}</h3><p>${t}</p>${P.has(id) ? `<img src="/img/cut/${id}.webp" alt="" loading="lazy" draggable="false">` : ''}</a>`).join('');

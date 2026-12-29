@@ -4,42 +4,27 @@
 <meta charset="utf-8">
 <title>De Licor Santa Cruz, supermercado de bebidas</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="El supermercado de bebidas más grande de Bolivia. Armá tu combo, pedí delivery o reservá para tu evento por WhatsApp.">
+<meta name="description" content="Whisky, singani, cerveza, vinos y combos con hielo en Santa Cruz. Mirá precios en bolivianos y pedí delivery desde cuatro sucursales.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="De Licor Santa Cruz"><meta property="og:locale" content="es_BO"><meta property="og:title" content=""><meta property="og:description" content=""><meta property="og:url" content=""><meta property="og:image" content=""><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ff8a00">
+<meta name="theme-color" content="#ffe92e">
 <link rel="icon" href="/img/favicon.png">
 </head>
 <body>
-<a class="skip" href="#combos">Saltar al contenido</a>
-<header id="top"><a href="/" class="logo" aria-label="De Licor, inicio"><img src="/img/logo.webp" width="1100" height="611" alt="De Licor"></a>
-<nav aria-label="Principal"><a href="/tienda">Tienda</a><a href="/eventos">Eventos</a><a href="/nosotros">Nosotros</a><a href="/sucursales">Sucursales</a></nav>
-<div class="hb"><button class="ib" id="find" aria-label="Buscar en la tienda"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg></button><button class="ib" id="cart-btn" aria-label="Abrir pedido"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/></svg><em data-count hidden></em></button><button class="ib" id="menu-btn" aria-label="Abrir menú"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button><a class="btn" id="head-cta" href="/tienda">Pedir ahora</a></div></header>
-
-<main id="home">
-<section id="hero" aria-roledescription="carrusel" aria-label="Seis tragos para empezar">
-  <svg id="pour" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true"><path/></svg><div id="lum" aria-hidden="true"></div>
-  <div id="ghost" aria-hidden="true"></div><canvas id="gl" aria-hidden="true"></canvas>
-  <div id="copy" aria-live="polite"><h1></h1><p class="claim"></p><p class="txt"></p><p class="price"></p></div>
-  <aside id="build" class="layer sheet" aria-label="Armá tu combo"><button class="ib x" data-close aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><form id="bf"></form></aside>
-  <div id="ctl"><button id="open-build" class="btn big"></button><div class="dots"><button class="ib" id="prev" aria-label="Trago anterior"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="thumbs"></div><button class="ib" id="next" aria-label="Trago siguiente"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-</section>
-
-<section id="noche"><div class="n-pin"><img class="n-off" src="/img/letrero.webp" alt="" loading="lazy"><img class="n-on" src="/img/letrero.webp" alt="Letrero de De Licor encendido en la fachada de la sucursal La Salle" loading="lazy">
-<h2 id="n-t">El supermercado de bebidas más grande de Bolivia prende la noche en Santa Cruz.</h2><p id="n-p"></p></div></section>
-
-<section id="vitrina"><div class="v-pin"><div class="v-head"><h2>La vitrina</h2><p>Pasá la luz por encima. Son las botellas que se piden por nombre.</p></div><div class="v-track" id="v-track" tabindex="0" aria-label="Botellas premium"></div></div></section>
-
-<section id="combos"><h2>Combos con hielo incluido</h2><div class="c-wrap"><div id="c-list" role="tablist" aria-label="Combos"></div><div id="c-stage" role="tabpanel"></div></div></section>
-
-<section id="bolivia"><div class="b-head"><h2>Hecho en Bolivia</h2><div id="b-info" aria-live="polite"></div></div><div id="b-row"></div></section>
-
-<section id="pasillos"><h2>¿Qué pasillo?</h2><div id="p-flow"></div></section>
-
-<section class="h-nos"><img src="/img/lasalle.webp" alt="Fachada de la sucursal La Salle de De Licor" loading="lazy" width="690" height="388"><div><h2>Una familia que abrió la primera casa de las bebidas</h2><p>De la zona sur de La Paz al segundo anillo de Santa Cruz.</p><a class="btn big" href="/nosotros">Conocé la historia</a></div></section>
-
-<section class="h-ev"><div><h2>¿Cuánto llevo para 80 personas?</h2><p>Contanos el evento y te sale la cantidad estimada, lista para mandar por WhatsApp.</p><a class="btn big" href="/eventos">Calcular mi evento</a></div><ul id="h-br" aria-label="Estado de las sucursales"></ul></section>
-</main>
-
+<a class="skip" href="#main">Saltar al contenido</a>
+<p id="notice" hidden></p>
+<header id="top"><div class="h1r"><a href="/" class="logo" aria-label="De Licor, inicio"><img src="/img/logo.webp" width="1100" height="611" alt="De Licor"></a>
+<button id="where"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg><span><b data-w1>Santa Cruz de la Sierra</b><span data-w2>Cuatro sucursales</span></span></button>
+<div class="h-s"><button class="ib" id="back" aria-label="Volver" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><form id="q-f" role="search"><label for="q" class="sr">Buscar bebidas</label><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="Buscá marca, trago u ocasión" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" id="q-x" aria-label="Borrar búsqueda" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form></div>
+<nav id="nav" aria-label="Principal"><a href="/pedidos">Mis pedidos</a><a href="/eventos">Eventos</a><a href="/sucursales">Sucursales</a><button data-lia>LÍA</button></nav>
+<button id="cart-btn" aria-label="Abrir pedido"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><b data-total></b><em data-count hidden></em></button></div>
+<nav id="aisles" aria-label="Pasillos"></nav></header>
+<div id="main" tabindex="-1">
+<main id="home"></main>
+<main id="store" hidden></main>
+<main id="pedidos" hidden></main>
+<main id="pedido" hidden></main>
+<main id="armar" hidden></main>
+<main id="tabaco" hidden></main>
 <main id="nosotros" hidden><section class="n-hero"><h1>Brindar con estilo es cosa de familia</h1><p id="no-lead"></p><img src="/img/logo.webp" alt="" width="1100" height="611"></section>
 <section class="n-story"><div class="n-bottle" aria-hidden="true"><svg viewBox="0 0 200 560"><defs><clipPath id="btl"><path d="M78 8h44v112c0 34 58 58 58 128v268a36 36 0 0 1-36 36H56a36 36 0 0 1-36-36V248c0-70 58-94 58-128Z"/></clipPath></defs><g clip-path="url(#btl)"><rect width="200" height="560" fill="#fff" opacity=".16"/><path id="no-liq" fill="#ffe92e"/><rect x="34" y="14" width="0" height="0"/></g><path d="M78 8h44v112c0 34 58 58 58 128v268a36 36 0 0 1-36 36H56a36 36 0 0 1-36-36V248c0-70 58-94 58-128Z" fill="none" stroke="#fff" stroke-width="7"/><path d="M44 262v210" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5"/></svg></div><ol id="no-steps"></ol></section>
 <section class="n-world"><h2>Los sabores del mundo en un mismo sitio</h2><div id="w-list" role="tablist" aria-label="Países"></div><div id="w-stage" role="tabpanel" aria-live="polite"></div></section>
@@ -58,25 +43,39 @@
 <section class="o-h"><h2>¿Qué se celebra?</h2><p>Elegí uno y el formulario se acomoda solo.</p><div id="o-list"></div></section></main>
 
 <main id="sucursales" hidden><section class="s-top"><h1>Cuatro sucursales, un brindis cerca</h1><div id="s-list"></div></section>
-<section class="s-faq"><h2>Antes de escribirnos</h2><div><details open><summary>¿Hacen delivery?</summary><p>Sí, desde las cuatro sucursales. Elegís la más cercana y el equipo te confirma el costo de envío por WhatsApp.</p></details><details><summary>¿Cómo se paga?</summary><p>En delivery, con QR o efectivo. En la sucursal, también con tarjeta. En la web no se cobra nada.</p></details><details><summary>¿Necesito mostrar mi carnet?</summary><p>Vendemos solo a mayores de 18 años. Tené tu carnet a mano al recibir o recoger tu pedido.</p></details><details><summary>¿Reservan bebidas para eventos?</summary><p>Sí. <a href="/eventos">Calculá tu evento</a> y mandá la reserva a la sucursal que prefieras.</p></details></div></section></main>
+<section class="s-faq"><h2>Antes de escribirnos</h2><div><details open><summary>¿Hacen delivery?</summary><p id="faq-env">Sí, desde las cuatro sucursales. Elegís la más cercana y el equipo te confirma el costo de envío por WhatsApp.</p></details><details><summary>¿Cómo se paga?</summary><p>En delivery, con QR desde tu banco o en efectivo al recibir. En la sucursal, también con tarjeta. Nunca te pedimos los datos de tu tarjeta.</p></details><details><summary>¿Necesito mostrar mi carnet?</summary><p>Vendemos solo a mayores de 18 años. Tené tu carnet a mano al recibir o recoger tu pedido.</p></details><details><summary>¿Reservan bebidas para eventos?</summary><p>Sí. <a href="/eventos">Calculá tu evento</a> y mandá la reserva a la sucursal que prefieras.</p></details></div></section></main>
 
 <main id="nada" hidden><h1>Esta botella no está en el estante</h1><p>La página cambió de lugar o ya no existe.</p><a class="btn big" href="/tienda">Ir a la tienda</a></main>
-
-
-<main id="store" hidden><div class="st-h"><h1 id="store-title">Toda la tienda</h1><form id="store-f" role="search"><label for="store-q" class="sr">Buscar bebidas</label><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg><input id="store-q" type="search" placeholder="Buscá Paceña, malbec, Hendrick's" autocomplete="off" enterkeyhint="search"></form></div>
-<nav id="aisles" aria-label="Pasillos"></nav>
-<p id="warn" hidden><b>Solo para mayores de 18 años.</b> Fumar y vapear daña tu salud. La nicotina es adictiva.</p>
-<div class="st-b"><span id="n" role="status"></span><div id="subs"></div><div class="sel"><label>Precio<select id="max"><option value="0">Todos</option><option value="50">Hasta Bs 50</option><option value="150">Hasta Bs 150</option><option value="400">Hasta Bs 400</option><option value="1000">Hasta Bs 1.000</option></select></label><label>Orden<select id="sort"><option value="">Recomendado</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select></label></div></div>
-<div id="grid"></div><button class="btn big" id="more" hidden></button></main>
-
-<footer><img src="/img/logo.webp" alt="De Licor" loading="lazy" width="1100" height="611"><div class="ft"><div><h2>¿Brindamos?</h2><p>Venta solo a mayores de 18 años. Si vas a tomar, no manejes.</p></div><ul><li><a href="/tienda">Tienda</a></li><li><a href="/eventos">Reservas para eventos</a></li><li><a href="/nosotros">Nuestra historia</a></li><li><a href="/sucursales">Sucursales</a></li><li><a href="https://www.instagram.com/delicor_scz/" target="_blank" rel="noopener">Instagram @delicor_scz</a></li><li><a href="https://wa.me/59176688887" target="_blank" rel="noopener">WhatsApp 766 88887</a></li></ul></div></footer>
-
-<button id="lia-btn" aria-label="Hablar con LÍA, recepcionista virtual"><span class="lia-face"><i></i><i></i></span><b>Preguntale a LÍA</b></button>
-<section id="lia" class="layer" role="dialog" aria-label="LÍA, recepcionista virtual" hidden inert><header><span class="lia-face"><i></i><i></i></span><div><b>LÍA</b><small>Recepcionista virtual con IA</small></div><button class="ib" data-close aria-label="Cerrar chat"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="lia-log" role="log" aria-live="polite" data-lenis-prevent></div><div id="lia-quick"></div><form id="lia-f"><label class="sr" for="lia-q">Tu mensaje</label><input id="lia-q" placeholder="Escribí tu pregunta" autocomplete="off" data-focus><button class="ib" aria-label="Enviar"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3.500-6.500L4 12Z"/></svg></button></form></section>
-<aside id="cart" class="layer side" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden inert><div class="veil" data-close></div><div class="panel"><header><h2 id="cart-title"></h2><button class="ib" data-close aria-label="Cerrar pedido"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="cart-body" data-lenis-prevent></div><div id="cart-foot"></div></div></aside>
-<aside id="pv" class="layer mid" role="dialog" aria-modal="true" aria-label="Producto" hidden inert><div class="veil" data-close></div><div class="panel"><button class="ib x" data-close aria-label="Cerrar producto"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="pv-in" data-lenis-prevent></div></div></aside>
-<aside id="menu" class="layer full" role="dialog" aria-modal="true" aria-label="Menú" hidden inert><button class="ib x" data-close aria-label="Cerrar menú"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><nav><a href="/">Inicio</a><a href="/tienda">Tienda</a><a href="/tienda/combos">Combos</a><a href="/eventos">Eventos</a><a href="/nosotros">Nosotros</a><a href="/sucursales">Sucursales</a></nav></aside>
-<div id="age" class="layer full" role="dialog" aria-modal="true" aria-labelledby="age-t" data-strict="1" hidden inert><img src="/img/logo.webp" alt="De Licor"><h2 id="age-t">¿Tenés 18 años o más?</h2><div><button class="btn big" id="age-y" data-focus>Sí, entrar</button><button class="btn big ghost" id="age-n">Todavía no</button></div><p id="age-m">Vendemos bebidas alcohólicas solo a mayores de edad.</p></div>
-<div id="wipe" aria-hidden="true"></div><p id="live" class="sr" role="status"></p>
+<main id="privacidad" class="legal" hidden><h1>Privacidad</h1><p class="fe">Vigente desde el 29 de diciembre de 2026</p>
+<h2>Qué guardamos</h2><p>Cuando confirmás un pedido guardamos tu nombre, tu celular, la dirección de entrega, la nota que escribas, los productos y el monto. Sin eso no podemos preparar ni entregar el pedido.</p>
+<h2>Para qué lo usamos</h2><p>Para preparar, cobrar y entregar tu pedido, y para contactarte por ese pedido. No vendemos tus datos y no te mandamos publicidad si no la pediste.</p>
+<h2>Quién lo ve</h2><p>El equipo de DeLicor y la persona que entrega. La página funciona en servidores de Cloudflare. Los mensajes que mandás por WhatsApp quedan en WhatsApp, con sus propias reglas.</p>
+<h2>Cuánto tiempo</h2><p>Un año. Después borramos el nombre, el celular, la dirección y la nota, y queda solo la venta para nuestras cuentas.</p>
+<h2>En tu teléfono</h2><p>Tu pedido en curso, tus datos de entrega y la lista de tus pedidos se guardan en tu propio navegador para que no los escribas de nuevo. Los podés borrar desde <a href="/pedidos">Mis pedidos</a>. No usamos cookies de publicidad ni de seguimiento.</p>
+<h2>Estadísticas</h2><p>Contamos visitas, productos agregados y búsquedas sin resultado como números por día, sin saber quién fue. Para frenar abusos guardamos la dirección IP hasta un día.</p>
+<h2>LÍA</h2><p>LÍA es un programa de inteligencia artificial. Lo que le escribís se procesa para responderte. No le mandes datos personales ni de pago.</p>
+<h2>Ver, corregir o borrar tus datos</h2><p>Escribinos al <a href="https://wa.me/59176688887" target="_blank" rel="noopener">WhatsApp 766 88887</a> desde el mismo número con el que hiciste el pedido y lo hacemos.</p></main>
+<main id="terminos" class="legal" hidden><h1>Condiciones de venta</h1><p class="fe">Vigentes desde el 29 de diciembre de 2026</p>
+<h2>Solo mayores de 18</h2><p>No vendemos alcohol ni tabaco a menores de 18 años. Pedimos el carnet al entregar y al recoger. Si no hay una persona mayor de edad con carnet, no entregamos el pedido.</p>
+<h2>Precios</h2><p>Están en bolivianos. Vale el precio que ves al confirmar el pedido. Si hay un error evidente de precio o de stock, te avisamos antes de preparar y podés cancelar sin costo.</p>
+<h2>Confirmación</h2><p>El pedido queda firme cuando la sucursal lo confirma. Hasta ese momento lo podés cancelar desde la página de seguimiento.</p>
+<h2>Envío</h2><p id="ter-env">El costo depende de la zona. Lo confirma la sucursal antes de preparar el pedido.</p><p>Los tiempos son estimados. La lluvia, el tráfico y las horas pico los pueden cambiar.</p>
+<h2>Pago</h2><p>QR desde la aplicación de tu banco, efectivo al recibir, o tarjeta en la sucursal. En la página nunca te pedimos números de tarjeta ni claves.</p>
+<h2>Si algo se agota</h2><p>Hacemos lo que elegiste al confirmar: te escribimos, o lo cambiamos por algo similar y te avisamos el precio antes de cobrar.</p>
+<h2>Cambios y devoluciones</h2><p>Revisá el pedido al recibirlo. Si algo llegó roto, equivocado o en mal estado, escribinos el mismo día con una foto y lo cambiamos o te devolvemos el dinero.</p>
+<h2>Consumo responsable</h2><p>Si vas a tomar, no manejes. No vendemos a personas en estado de ebriedad.</p></main>
+</div>
+<footer><p class="law">EL CONSUMO EXCESIVO DE ALCOHOL ES DAÑINO PARA LA SALUD. VENTA PROHIBIDA A MENORES DE 18 AÑOS DE EDAD.</p><div class="ft"><img src="/img/logo.webp" alt="De Licor" loading="lazy" width="1100" height="611"><ul><li><a href="/tienda">Toda la tienda</a></li><li><a href="/armar">Armá tu combo</a></li><li><a href="/pedidos">Mis pedidos</a></li><li><a href="/eventos">Bebidas para eventos</a></li></ul><ul><li><a href="/sucursales">Sucursales y horarios</a></li><li><a href="/nosotros">Nuestra historia</a></li><li><a href="https://www.instagram.com/delicor_scz/" target="_blank" rel="noopener">Instagram @delicor_scz</a></li><li><a href="https://wa.me/59176688887" target="_blank" rel="noopener">WhatsApp 766 88887</a></li></ul><ul><li><a href="/privacidad">Privacidad</a></li><li><a href="/terminos">Condiciones de venta</a></li></ul></div></footer>
+<div id="bottom"><button id="bar" hidden><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span data-units></span></span><span><b data-total></b>Ver pedido</span></button>
+<nav id="tabs" aria-label="Secciones"><a href="/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z"/></svg>Inicio</a><button id="t-pas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M4 11h16M4 19h16M8 11V6M12 11V5M16 11V7M8 19v-4M13 19v-5"/></svg>Pasillos</button><a href="/pedidos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2V4ZM9 9h6M9 13h6"/></svg>Pedidos</a><button data-lia><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4V5Z"/></svg>LÍA</button></nav></div>
+<section id="lia" class="layer" role="dialog" aria-label="LÍA, asistente virtual" hidden inert><header><span class="lia-i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4V5Z"/></svg></span><div><b>LÍA</b><small>Asistente con inteligencia artificial</small></div><button class="ib" data-close aria-label="Cerrar chat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="lia-log" role="log" aria-live="polite"></div><div id="lia-quick"></div><form id="lia-f"><label class="sr" for="lia-q">Tu mensaje</label><input id="lia-q" placeholder="Escribí tu pregunta" autocomplete="off" data-focus><button class="ib" aria-label="Enviar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3.5-6.5L4 12Z"/></svg></button></form></section>
+<aside id="cart" class="layer side" role="dialog" aria-modal="true" aria-label="Tu pedido" hidden inert><div class="veil" data-close></div><div class="panel"><header><button class="ib" id="cart-back" aria-label="Volver al pedido" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="cart-title">Tu pedido</h2><button class="ib" data-close aria-label="Cerrar pedido"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="cart-body"></div><div id="cart-foot"></div></div></aside>
+<aside id="pv" class="layer mid" role="dialog" aria-modal="true" aria-label="Producto" hidden inert><div class="veil" data-close></div><div class="panel"><button class="ib x" data-close aria-label="Cerrar producto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="pv-in"></div></div></aside>
+<aside id="filt" class="layer low" role="dialog" aria-modal="true" aria-label="Filtros" hidden inert><div class="veil" data-close></div><div class="panel"><header><h2>Filtros</h2><button class="ib" data-close aria-label="Cerrar filtros"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="filt-in"></div><div class="lf"><button class="btn alt" id="f-clear">Quitar todo</button><button class="btn" data-close id="f-ok"></button></div></div></aside>
+<aside id="place" class="layer low" role="dialog" aria-modal="true" aria-label="Dónde y cómo recibís" hidden inert><div class="veil" data-close></div><div class="panel"><header><h2>¿Cómo lo recibís?</h2><button class="ib" data-close aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><form id="place-in"></form><div class="lf"><button class="btn" data-close>Listo</button></div></div></aside>
+<aside id="menu" class="layer low" role="dialog" aria-modal="true" aria-label="Pasillos" hidden inert><div class="veil" data-close></div><div class="panel"><header><h2>Pasillos</h2><button class="ib" data-close aria-label="Cerrar menú"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="menu-in"></div></div></aside>
+<div id="age" class="layer full" role="dialog" aria-modal="true" aria-labelledby="age-t" data-strict="1" hidden inert><img src="/img/logo.webp" alt="De Licor" width="1100" height="611"><h2 id="age-t">¿Tenés 18 años o más?</h2><div><button class="btn big" id="age-y" data-focus>Sí, entrar</button><button class="btn big ghost" id="age-n">Todavía no</button></div><p id="age-m">Vendemos bebidas alcohólicas solo a mayores de edad. Pedimos el carnet al entregar.</p></div>
+<p id="live" class="sr" role="status"></p>
+<noscript><p class="law">Para ver los precios y pedir, activá JavaScript o escribinos por WhatsApp al 766 88887.</p></noscript>
 <script type="module" src="/src/main.js"></script>
 </body></html>

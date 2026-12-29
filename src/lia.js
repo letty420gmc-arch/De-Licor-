@@ -1,7 +1,6 @@
-// LÍA, the virtual receptionist. Fixed rules for age and hours, then the AI at /api/lia, then the built-in catalogue engine.
-import { $, ALL, P, bs, closeLayer, esc, icon, norm, openLayer, search, status, thumb, wa } from './core.js';
+// LÍA, the virtual assistant. Fixed rules for age and hours, then the AI at /api/lia, then the built-in catalogue engine.
+import { $, ALL, P, T, bs, reduced, closeLayer, esc, icon, norm, openLayer, search, status, thumb, wa } from './core.js';
 import { AISLES, BRANCHES, HIELO, WORLDS } from './data.js';
-import { gsap } from 'gsap';
 const el = $('#lia'), log = $('#lia-log'), hist = []; let busy = false, started = false;
 const get = ids => ids.map(i => P.get(i)).filter(p => p && !p.x);
 const RECIPES = { chuflay: ['50 ml de singani, mucho hielo, ginger ale hasta arriba y una rodaja de lima. Se arma directo en vaso largo.', [57653, 58264, HIELO]], spritz: ['3 partes de espumante, 2 de Aperol y un toque de soda, con hielo y naranja.', [59395, 61710, HIELO]], cuba: ['50 ml de ron, 120 ml de Coca Cola, medio limón exprimido y hielo.', [57614, 58253, HIELO]], tonic: ['50 ml de gin, 150 ml de tónica bien fría, hielo hasta el borde y limón.', [73222, 58247, HIELO]], negroni: ['Partes iguales de gin, Campari y vermouth rosso, con hielo y naranja.', [57649, 57704, 57666]], fernet: ['70 % Coca Cola, 30 % Fernet Branca y mucho hielo.', [75374]] };
@@ -11,12 +10,13 @@ export function local(q) {
   const t = norm(q), max = +(t.match(/(?:hasta|menos de|max\w*|bs\.?|presupuesto(?: de)?)\s*(\d{2,5})/) || t.match(/(\d{2,5})\s*(?:bs|bolivianos|pesos)/) || [])[1] || 0, cap = L => (max ? L.filter(p => p.p <= max).sort((a, b) => b.p - a.p) : L).filter(p => !p.x).slice(0, 3);
   if (/\b(1[0-7]|quince|dieci(seis|siete)) anos\b/.test(t) && /tengo|soy/.test(t) || /menor de edad|soy menor/.test(t)) return { text: 'Solo vendemos a mayores de 18 años, así que no puedo ayudarte con un pedido.', items: [], fixed: 1 };
   if (/evento|reserv|boda|matrimonio|quince|catering|corporativ/.test(t)) return { text: 'Te armo la reserva en un minuto: contame el tipo de evento, cuánta gente y la fecha. Te calculo una cantidad estimada y se la mando lista a la sucursal.', items: [], act: 'evento' };
+  if (/\bmi pedido|seguimiento|estado del|pedido (anterior|de nuevo)/.test(t)) return { text: 'En "Mis pedidos" ves en qué va y lo podés repetir. Si algo salió mal, te paso con la sucursal.', items: [], act: 'pedidos', fixed: 1 };
   const br = BRANCHES.find(b => t.includes(norm(b.name)));
   if (/abiert|horario|hora|cierr|atienden|abren/.test(t)) return { text: (br ? [br] : BRANCHES).map(b => `${b.name}: ${status(b).text.toLowerCase()}.`).join('\n'), items: [], act: 'sucursales', fixed: 1 };
   if (/donde|direccion|ubica|sucursal|llego/.test(t) || br && t.split(' ').length < 4) return { text: (br ? [br] : BRANCHES).map(b => `${b.name}: ${b.addr}.`).join('\n'), items: [], act: 'sucursales', fixed: 1 };
   if (/humano|persona|asesor|hablar con|telefono|whatsapp|numero/.test(t)) return { text: 'Te paso con el equipo por WhatsApp. ¿Qué sucursal te queda mejor?', items: [], act: 'wa' };
-  if (/delivery|envio|envian|domicilio|llevan/.test(t)) return { text: 'Sí, hacemos delivery desde las cuatro sucursales. Armás el pedido acá, elegís la sucursal más cercana y el equipo te confirma el costo de envío por WhatsApp.', items: [], act: 'wa' };
-  if (/pag(o|ar|an)|qr|tarjeta|efectivo|transfer/.test(t)) return { text: 'En delivery pagás con QR o efectivo. Si pasás por la sucursal también podés usar tarjeta. En la web no se cobra nada.', items: [], fixed: 1 };
+  if (/delivery|envio|envian|domicilio|llevan/.test(t)) return { text: T.zones.length ? `Sí. El envío depende de tu zona: ${T.zones.slice(0, 8).map(z => `${z.n} ${z.fee ? bs(z.fee) : 'gratis'}`).join(', ')}. Elegís la zona al confirmar y ves el total completo.` : 'Sí, hacemos delivery desde las cuatro sucursales. Armás el pedido acá, elegís la más cercana y te confirman el costo de envío por WhatsApp.', items: [], fixed: 1 };
+  if (/pag(o|ar|an)|qr|tarjeta|efectivo|transfer/.test(t)) return { text: 'En delivery pagás con QR desde tu banco o en efectivo al recibir. En la sucursal también con tarjeta. Nunca te pedimos los datos de tu tarjeta en la web.', items: [], fixed: 1 };
   for (const [k, [r, ids]] of Object.entries(RECIPES)) if (t.includes(k)) return { text: r, items: get(ids) };
   for (const [re, txt, qs] of OCC) if (re.test(t)) { const L = qs.flatMap(x => x === 'combos' ? ALL.filter(p => p.a === 'combos') : search(x).filter(p => p.a !== 'bebidas' && parseInt(p.v) !== 187).slice(0, max ? 9 : 1)); const r = cap(L); return { text: r.length ? txt : `Con ese presupuesto te conviene mirar la tienda completa, ordenada por precio.`, items: r, act: r.length ? '' : 'tienda' }; }
   if (/barat|econom|oferta|promo|combo/.test(t)) return { text: 'Estos combos rinden bien y ya traen el hielo.', items: cap(ALL.filter(p => p.a === 'combos').sort((a, b) => a.p - b.p)) };
@@ -38,8 +38,8 @@ async function think(q) {
   try { const r = await fetch('/api/lia', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, h: hist.slice(-6), ids: pool.slice(0, 30).map(p => p.id) }), signal: AbortSignal.timeout(14000) }); if (r.ok) { const j = await r.json(); return { text: j.text, items: get(j.ids), act: j.act }; } } catch { /* use the local engine */ }
   return base;
 }
-function bubble(html, who) { const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html; log.append(d); gsap.from(d, { y: 14, scale: .94, transformOrigin: who === 'me' ? '100% 100%' : '0 100%', duration: .4, ease: 'back.out(1.8)' }); log.scrollTo({ top: 1e6, behavior: 'smooth' }); return d; }
-const ACT = { evento: '<a class="btn sm" href="/eventos" data-close>Armar mi reserva</a>', sucursales: '<a class="btn sm" href="/sucursales" data-close>Ver mapas y teléfonos</a>', tienda: '<a class="btn sm" href="/tienda" data-close>Abrir la tienda</a>', wa: '' };
+function bubble(html, who) { const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html; log.append(d); if (!reduced) d.animate([{ transform: 'translateY(10px)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' }); log.scrollTo({ top: 1e6, behavior: 'smooth' }); return d; }
+const ACT = { pedidos: '<a class="btn sm" href="/pedidos" data-close>Ver mis pedidos</a>', evento: '<a class="btn sm" href="/eventos" data-close>Armar mi reserva</a>', sucursales: '<a class="btn sm" href="/sucursales" data-close>Ver mapas y teléfonos</a>', tienda: '<a class="btn sm" href="/tienda" data-close>Abrir la tienda</a>', wa: '' };
 function answer(r) {
   const wab = r.act === 'wa' ? `<div class="was">${BRANCHES.map(b => `<a class="btn sm" target="_blank" rel="noopener" href="${wa(b.wa, 'Hola DeLicor ' + b.name + ', vengo de la web. ' + (hist.findLast(h => h.role === 'user')?.content || ''))}">${b.name}</a>`).join('')}</div>` : ACT[r.act] || '';
   bubble(`<p>${esc(r.text).replace(/\n/g, '<br>')}</p>${r.items.length ? `<ul class="recs">${r.items.map(p => `<li>${thumb(p)}<span><b>${esc(p.n)}</b><small>${[p.v, bs(p.p)].filter(Boolean).join(', ')}</small></span><button data-add="${p.id}" aria-label="Agregar ${esc(p.n)}">${icon('plus')}</button></li>`).join('')}</ul>` : ''}${wab}`, 'her');
@@ -49,7 +49,7 @@ export async function ask(q) {
   const r = await think(q); w.remove(); el.classList.remove('thinking'); hist.push({ role: 'user', content: q }, { role: 'assistant', content: r.text }); answer(r); busy = false;
 }
 export function openLia(q) {
-  openLayer(el, () => {}); if (!started) { started = true; const o = BRANCHES.filter(b => status(b).open).length; answer({ text: `Soy LÍA, la recepcionista virtual de DeLicor. ${o ? `Ahora mismo hay ${o} sucursales abiertas.` : 'Ahora estamos cerrados, pero te dejo todo listo para cuando abramos.'} ¿Qué vamos a brindar?`, items: [] }); $('#lia-quick').innerHTML = quick().map(x => `<button>${x}</button>`).join(''); }
+  openLayer(el, () => {}); if (!started) { started = true; const o = BRANCHES.filter(b => status(b).open).length; answer({ text: `Soy LÍA, la asistente virtual de DeLicor. ${o ? `Ahora ${o === 1 ? 'hay una sucursal abierta' : `hay ${o} sucursales abiertas`}.` : 'Ahora estamos cerrados, pero podés programar tu pedido.'} ¿Qué vamos a brindar?`, items: [] }); $('#lia-quick').innerHTML = quick().map(x => `<button>${x}</button>`).join(''); }
   if (q) ask(q);
 }
 $('#lia-f').addEventListener('submit', e => { e.preventDefault(); const i = $('#lia-q'); ask(i.value); i.value = ''; });
