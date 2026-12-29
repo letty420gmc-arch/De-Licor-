@@ -13,7 +13,7 @@ main{position:relative;height:100svh;min-height:640px;overflow:hidden}#c{positio
 .t{position:absolute;left:var(--g);top:clamp(96px,13vh,140px);right:var(--g);pointer-events:none}h1{font-size:clamp(50px,8vw,132px);line-height:.84;color:var(--red)}h1 span{display:inline-block}.t p{margin-top:22px;font-size:clamp(17px,1.5vw,22px);max-width:32ch;font-weight:500}
 .t .btn{pointer-events:auto;margin-top:20px}
 #win{position:absolute;left:var(--g);bottom:28px;background:var(--navy);color:#fff;border-radius:22px;padding:22px 24px;width:min(340px,calc(100% - 32px));transform:translateY(140%);transition:transform .6s cubic-bezier(.2,1.2,.3,1)}#win:not(.on){visibility:hidden}#win.on{transform:none}#win h2{font-size:28px}#win p{margin:8px 0 16px}#win .btn{--cta:#ffe92e;--ctat:#0b1a5e;width:100%}
-@media(max-width:820px){#win{bottom:auto;top:300px}}</style>
+@media(max-width:820px){#win{bottom:auto;top:335px}}</style>
 </head>
 <body>
 <main><canvas id="c" aria-hidden="true"></canvas><div class="t"><h1><span>Todo</span> <span>al</span> <span>balde.</span></h1><p id="p">Agarrá los hielos y tirálos adentro. Con cuatro, el brindis sale solo.</p><button class="btn" id="more">Que llueva más</button></div><div id="win" aria-live="polite"><h2>¡Bien helado!</h2><p>Chandon Extra Brut, 750 ml. Ganado a pulso.</p><button class="btn">Llevar por Bs 139</button></div></main>
@@ -21,10 +21,10 @@ main{position:relative;height:100svh;min-height:640px;overflow:hidden}#c{positio
 <script src="js/matter.min.js"></script>
 <script>{
 const { $, $$, rnd, clamp } = DL, { Engine, Bodies, Body, Composite, Query } = Matter, E = Engine.create({ enableSleeping: true }); E.gravity.y = 1.15;
-const KD = [['hielo-0', .5, 'b'], ['hielo-1', .5, 'b'], ['hielo-2', .5, 'b'], ['lima-s', .5], ['naranja-s', .56], ['limon-s', .5], ['naranja-w', .5], ['lima-w', .44], ['limon-w', .46], ['fresa', .4]].map(k => ({ im: DL.img(DL.f(k[0])), k: k[1], box: !!k[2] }));
+const KD = [['hielo-0', .41, 'b'], ['hielo-1', .41, 'b'], ['hielo-2', .41, 'b'], ['lima-s', .5], ['naranja-s', .56], ['limon-s', .5], ['naranja-w', .5], ['lima-w', .44], ['limon-w', .46], ['fresa', .4]].map(k => ({ im: DL.img(DL.f(k[0])), k: k[1], box: !!k[2] }));
 const BT = DL.img(DL.b(57711)); let st = [], it = [], B = {}, up = 0, won = 0, grab = null, U = 100, inN = 0;
 const S = DL.canvas($('#c'), draw); const mob = () => S.w < 820;
-function layout() { Composite.remove(E.world, st); st = []; const { w, h } = S; U = clamp(w * .085, 62, 122); B = { x: mob() ? w * .42 : w * .56, y: h - 8, w: U * 2.5, h: U * 2.05 }; const o = { isStatic: true, friction: .5 }, wall = 12;
+function layout() { Composite.remove(E.world, st); st = []; const { w, h } = S; U = clamp(w * .085, 62, 122); B = { x: mob() ? w * .42 : w * .56, y: h - 8, w: U * 2.8, h: U * 2.2 }; const o = { isStatic: true, friction: .5 }, wall = 12;
   st.push(Bodies.rectangle(w / 2, h + 40, w * 3, 90, o), Bodies.rectangle(-40, h / 2, 80, h * 4, o), Bodies.rectangle(w + 40, h / 2, 80, h * 4, o), Bodies.rectangle(B.x - B.w / 2 - 2, B.y - B.h / 2, wall, B.h, { ...o, angle: -.13 }), Bodies.rectangle(B.x + B.w / 2 + 2, B.y - B.h / 2, wall, B.h, { ...o, angle: .13 }), Bodies.rectangle(B.x, B.y - 6, B.w * .86, 14, o));
   const r0 = $('#c').getBoundingClientRect(); $$('h1 span').forEach(s => { const r = s.getBoundingClientRect(); st.push(Bodies.rectangle(r.left - r0.left + r.width / 2, r.top - r0.top + r.height * .52, r.width * .96, r.height * .62, { ...o, chamfer: { radius: 12 } })); }); Composite.add(E.world, st); }
 S.fit = () => { layout(); it.forEach(b => Matter.Sleeping.set(b, false)); };
@@ -39,7 +39,7 @@ DL.drag($('#c'), { start: e => { const p = at(e), b = hit(p); if (!b) return fal
 function draw(g, S, dt) {
   if (!B.w) return;
   if (grab) { const b = grab.b; Body.setVelocity(b, { x: (grab.p.x - b.position.x) * .32, y: (grab.p.y - b.position.y) * .32 }); } Engine.update(E, 1000 / 60);
-  g.clearRect(0, 0, S.w, S.h); const inB = b => Math.abs(b.position.x - B.x) < B.w / 2 && b.position.y > B.y - B.h * 1.02; const ic = it.filter(b => b.k.box && inB(b)).length; if (ic !== inN) { if (ic > inN) DL.snd('ice'); inN = ic; if (!won) $('#p').textContent = ic >= 4 ? 'Eso. Bien frío, como tiene que ser.' : ic ? `${ic} de 4 hielos en el balde.` : 'Agarrá los hielos y tirálos adentro. Con cuatro, el brindis sale solo.'; if (ic >= 4 && !won) { won = 1; DL.snd('clink'); $('#win').classList.add('on'); } }
+  g.clearRect(0, 0, S.w, S.h); const inB = b => Math.abs(b.position.x - B.x) < B.w / 2 && b.position.y > B.y - B.h * 1.3; const ic = it.filter(b => b.k.box && b !== grab?.b && inB(b)).length; if (ic !== inN) { if (ic > inN) DL.snd('ice'); inN = ic; if (!won) $('#p').textContent = ic >= 4 ? 'Eso. Bien frío, como tiene que ser.' : ic ? `${ic} de 4 hielos en el balde.` : 'Agarrá los hielos y tirálos adentro. Con cuatro, el brindis sale solo.'; if (ic >= 4 && !won) { won = 1; DL.snd('clink'); $('#win').classList.add('on'); } }
   up = DL.ease(up, won, 3.2, dt); const T = B.w * .62, D = B.w * .43, y0 = B.y - B.h;
   g.fillStyle = 'rgba(11,26,94,.16)'; g.beginPath(); g.ellipse(B.x, B.y + 3, B.w * .62, 14, 0, 0, 7); g.fill(); g.fillStyle = '#6d7b98'; g.beginPath(); g.ellipse(B.x, y0, T, B.h * .11, 0, 0, 7); g.fill();
   if (up > .02 && BT.width) { const h = B.h * 1.75, w = h * BT.width / BT.height; g.save(); g.translate(B.x + T * .12, y0 + B.h * .8 - up * B.h * .25); g.rotate(.2); g.globalAlpha = Math.min(1, up * 3); g.drawImage(BT, -w / 2, -h * up, w, h); g.restore(); }
