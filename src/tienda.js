@@ -1,3 +1,4 @@
+import { ficha } from './fichas.js';
 import { $, $$, ALL, P, bs, cost, esc, icon, norm, openLayer, search, slug, thumb } from './core.js';
 import { AISLES, HIELO, TINT } from './data.js';
 import { add } from './cart.js';
@@ -7,6 +8,7 @@ gsap.registerPlugin(Flip);
 const S = { a: '', q: '', sub: '', sort: '', max: 0, n: 24 }, grid = $('#grid'); let list = [];
 const plus = p => p.x ? '<span class="soldout">Agotado</span>' : `<button class="add" data-add="${p.id}" aria-label="Agregar ${esc(p.n)}">${icon('plus')}</button>`;
 export const card = p => `<article class="card${p.x ? ' xx' : ''}" style="--t:${TINT[p.a]}" data-id="${p.id}"><a class="card-im" href="${slug(p)}" aria-label="Ver ${esc(p.n)}">${thumb(p)}</a><h3>${esc(p.n)}</h3><p>${esc(p.v || AISLES[p.a])}</p><div><b>${cost(p)}</b>${plus(p)}</div></article>`;
+const sheet = f => !f ? '' : `<section class="ficha" aria-label="Ficha del producto"><p>${esc(f.t)}</p><dl>${[['Origen', f.o], ['Alcohol', f.g], ['Cómo servirlo', f.how]].filter(x => x[1]).map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><small>Datos de referencia. El grado exacto de cada lote está en la etiqueta.</small></section>`;
 export function initStore() {
   $('#aisles').innerHTML = [['', 'Todo'], ...Object.entries(AISLES)].map(([k, n]) => `<a href="/tienda${k ? '/' + k : ''}" data-a="${k}">${n}</a>`).join('');
   $('#store-q').addEventListener('input', e => { S.q = e.target.value; S.n = 24; draw(); });
@@ -33,7 +35,7 @@ const PAIR = { whisky: [HIELO, 58264], ron: [58253, HIELO], gin: [58247, HIELO, 
 export function view(id, src, onClose) {
   const p = P.get(+id); if (!p) return; const sib = ALL.filter(x => x.a === p.a && x.id !== p.id && !x.x).sort((a, b) => Math.abs(a.p - p.p) - Math.abs(b.p - p.p)).slice(0, 4), pair = PAIR[p.a].map(i => P.get(i)).filter(x => x && !x.x && x.id !== p.id); let q = 1; const el = $('#pv');
   $('#pv-in').innerHTML = `<div class="pv-im" style="--t:${TINT[p.a]}">${thumb(p)}</div><div class="pv-t"><a class="pv-a" href="/tienda/${p.a}">${AISLES[p.a]}</a><h2>${esc(p.n)}</h2><p>${esc([p.v, ...(p.s || [])].filter(Boolean).join(', '))}</p><p class="pv-p">${cost(p)}</p>${p.x ? '<p class="note">Agotado por ahora. Escribinos y te avisamos cuando vuelva.</p>' : ''}<div class="pv-b" ${p.x ? 'hidden' : ''}><div class="qty"><button data-d="-1" aria-label="Quitar uno">${icon('minus')}</button><output>1</output><button data-d="1" aria-label="Agregar uno">${icon('plus')}</button></div><button class="btn" data-pv data-focus>Agregar ${bs(p.p)}</button></div>
-  ${pair.length ? '<h3>Va bien con</h3>' : ''}<ul class="pair">${pair.map(x => `<li><button data-add="${x.id}">${thumb(x)}<span>${esc(x.n)}<small>${bs(x.p)}</small></span>${icon('plus')}</button></li>`).join('')}</ul></div><div class="pv-s"><h3>Del mismo pasillo</h3><div class="mini">${sib.map(card).join('')}</div></div>`;
+  ${sheet(ficha(p))}${pair.length ? '<h3>Va bien con</h3>' : ''}<ul class="pair">${pair.map(x => `<li><button data-add="${x.id}">${thumb(x)}<span>${esc(x.n)}<small>${bs(x.p)}</small></span>${icon('plus')}</button></li>`).join('')}</ul></div><div class="pv-s"><h3>Del mismo pasillo</h3><div class="mini">${sib.map(card).join('')}</div></div>`;
   $('#pv-in').onclick = e => { const d = e.target.closest('[data-d]'); if (d) { q = Math.max(1, Math.min(24, q + +d.dataset.d)); $('#pv-in output').textContent = q; $('[data-pv]').textContent = `Agregar ${bs(p.p * q)}`; } if (e.target.closest('[data-pv]')) add(p.id, q, $('.pv-im .sp,.pv-im .ph')); };
   const im = src?.querySelector?.('.sp'), st = im; openLayer(el, onClose); $('#pv-in').scrollTop = 0; if (st) { const t = $('.pv-im .sp'); Flip.fit(t, im, { scale: true }); gsap.to(t, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: .7, ease: 'expo.out', clearProps: 'transform' }); }
 }

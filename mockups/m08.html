@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es-BO">
+<head>
+<meta charset="utf-8">
+<title>De Licor, Agitá la coctelera</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Onest:wght@400..800&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+body{background:var(--c,#0f5b46);transition:background .6s}main{position:relative;height:100svh;min-height:640px;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.t{position:absolute;left:var(--g);top:50%;transform:translateY(-50%);width:min(36vw,500px);pointer-events:none}.t>*{pointer-events:auto}h1{font-size:clamp(50px,8vw,130px)}#p{margin:18px 0 22px;font-size:clamp(16px,1.35vw,20px);max-width:33ch;min-height:3em}.row{display:flex;gap:12px;flex-wrap:wrap}
+.pk{position:absolute;right:var(--g);bottom:26px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pk button{min-height:46px;padding:0 18px;border-radius:99px;font-weight:600;box-shadow:inset 0 0 0 2px rgb(255 255 255/.5)}.pk [aria-pressed=true]{background:#fff;color:#0b1a5e;box-shadow:none}
+@media(max-width:820px){.t{top:82px;transform:none;width:auto;right:16px}h1{font-size:50px}#p{margin:8px 0 12px}.row .btn{min-height:46px;padding:0 18px;font-size:16px}.pk{left:0;right:0;padding:0 16px;flex-wrap:nowrap;overflow:auto;justify-content:flex-start;scrollbar-width:none}.pk button{white-space:nowrap;flex:none}}
+</style>
+</head>
+<body>
+<main><canvas id="c" aria-hidden="true"></canvas><div class="t"><h1 id="h">Agitá.</h1><p id="p" aria-live="polite"></p><div class="row"><button class="btn" id="go">Agitar por mí</button><button class="btn line" id="buy" hidden></button></div></div><div class="pk" role="group" aria-label="Elegí el trago"></div></main>
+<script src="js/data.js"></script><script src="js/kit.js"></script>
+<script>{
+const { $, $$, clamp, mix, rnd, ease } = DL;
+const D = [[57653, 'Singani Sour', '#0f5b46', '#f2e08e', 'Casa Real Negro, limón, azúcar y hielo.', 'limon-s'], [57614, 'Daiquirí', '#8a1b2c', '#e7efae', 'Flor de Caña 7, lima, azúcar y hielo.', 'lima-w'], [73222, 'Gin Sour', '#0c62b5', '#f5efb0', 'Bombay Sapphire, limón, azúcar y hielo.', 'limon-w'], [66248, 'Rosado Sour', '#a81e55', '#ff9fba', 'Puerto de Indias, limón, azúcar y hielo.', 'fresa'], [59211, 'Margarita', '#1c2f7c', '#d5e79b', 'Don Julio Añejo, triple sec, lima y hielo.', 'lima-s']].map(a => ({ id: a[0], n: a[1], bg: a[2], l: a[3], t: a[4], im: DL.img(DL.b(a[0])), f: DL.img(DL.f(a[5])) })); const ICE = DL.img(DL.f('hielo-1'));
+let k = 0, st = 'shake', tm = 0, frost = 0, X = 0, Y = 0, vx = 0, vy = 0, tx = 0, ty = 0, rt = 0, held = false, auto = 0, lid = null, fill = 0, bits = [], lastS = 0, dv = 0, drip = [];
+$('.pk').innerHTML = D.map((d, i) => `<button data-i="${i}">${d.n}</button>`).join('');
+const set = i => { k = i; st = 'shake'; tm = frost = fill = auto = 0; lid = null; const d = D[i]; document.body.style.setProperty('--c', d.bg); document.body.style.setProperty('--cta', '#ffe92e'); document.body.style.setProperty('--ctat', '#0b1a5e'); $('#h').textContent = 'Agitá.'; $('#p').textContent = `${d.t} Agarrá la coctelera y movela con ganas hasta que se escarche.`; $('#go').hidden = false; $('#go').textContent = 'Agitar por mí'; $('#buy').hidden = true; $$('.pk button').forEach((b, j) => b.setAttribute('aria-pressed', j === i)); };
+$('.pk').onclick = e => { const b = e.target.closest('button'); if (b) set(+b.dataset.i); }; $('#go').onclick = () => { if (st === 'done') set(k); else { auto = DL.calm ? 0 : 1; if (DL.calm) frost = 1; } }; $('#buy').onclick = () => DL.add(D[k].id);
+const S = DL.canvas($('#c'), draw); for (let i = 0; i < 46; i++) drip.push([rnd(-1, 1), rnd(0, 1), rnd(1.5, 5), rnd(0, 1)]);
+DL.drag($('#c'), { start: () => { if (st !== 'shake') return false; held = true; auto = 0; }, move: (e, s) => { tx = clamp(s.tx * 1.1, -S.w * .3, S.w * .3); ty = clamp(s.ty * 1.1, -S.h * .3, S.h * .25); }, end: () => { held = false; tx = ty = 0; } });
+function draw(g, S, dt) {
+  const d = D[k], mob = S.w < 820, H = mob ? S.h * .36 : S.h * .54, W = H * .4, hx = mob ? S.w * .5 : S.w * .6, hy = mob ? S.h * .86 : S.h * .86, gx = mob ? S.w * .5 : S.w * .82; tm += dt;
+  if (auto && st === 'shake') { tx = Math.sin(S.t * 15) * W * .45; ty = -H * .12 + Math.sin(S.t * 23) * H * .2; } if (st === 'shake' && !held && !auto) { const n = !DL.calm && frost === 0 && S.t % 4 < .6 ? Math.sin(S.t * 40) * 9 : 0; tx = n; ty = 0; }
+  const px = vx, py = vy, K = 420, C = 17, sub = 4; for (let i = 0; i < sub; i++) { const q = dt / sub; vx += ((tx - X) * K - vx * C) * q; vy += ((ty - Y) * K - vy * C) * q; X += vx * q; Y += vy * q; }
+  g.clearRect(0, 0, S.w, S.h); const speed = Math.hypot(vx, vy), jerk = Math.hypot(vx - px, vy - py);
+  if (st === 'shake') { frost = clamp(frost + (jerk > 60 ? Math.min(jerk, 900) * dt * .0016 : 0)); if (jerk > 170 && S.t - lastS > .07) { lastS = S.t; DL.snd('ice'); } if (frost >= 1) { st = 'pop'; tm = 0; held = false; auto = 0; tx = ty = 0; DL.snd('pop'); lid = { x: 0, y: 0, vx: 260, vy: -900, r: 0 }; $('#h').textContent = '¡Lista!'; $('#p').textContent = 'Helada como corresponde. Ahora, a la copa.'; $('#go').hidden = true; for (let i = 0; i < 26; i++) bits.push({ x: hx + rnd(-W * .3, W * .3), y: hy - H, vx: rnd(-420, 420), vy: rnd(-760, -160), r: rnd(3, 9) }); } }
+  if (st === 'pop' && tm > .9) { st = 'pour'; tm = 0; } if (st === 'pour') { if (tm > .55) fill = Math.min(1, fill + dt * .55); if (fill >= 1) { st = 'done'; tm = 0; DL.snd('clink'); $('#h').textContent = '¡Salud!'; $('#p').textContent = `Tu ${d.n}, recién agitado. Hacelo en casa con la misma botella.`; $('#go').hidden = false; $('#go').textContent = 'Agitar otro'; $('#buy').hidden = false; $('#buy').textContent = `Llevar ${DL.bs(PR[d.id].p)}`; } }
+  const pour = st === 'pour' ? clamp(tm * 2) : st === 'done' ? 1 - clamp(tm * 1.8) : 0, e = pour * pour * (3 - 2 * pour);
+  // bottle behind
+  if (d.im.width) { const bh = mob ? S.h * .4 : S.h * .72, bw = Math.min(bh * d.im.width / d.im.height, W * 1.7), h2 = bw * d.im.height / d.im.width, bx = mob ? S.w * .2 : S.w * .47; g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 30; g.shadowOffsetY = 16; g.drawImage(d.im, bx - bw / 2, hy - h2, bw, h2); g.restore(); }
+  // coupe
+  const gw = H * .52, bowl = H * .27, gT = hy - H * .62, gl = clamp(mob ? (st === 'shake' ? 0 : st === 'pop' ? tm * 2 : 1) : 1), gxx = mob ? S.w * .78 : gx; g.save(); g.globalAlpha = gl; g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(gxx, hy + 2, gw * .42, 9, 0, 0, 7); g.fill(); const cup = () => { g.beginPath(); g.moveTo(gxx - gw / 2, gT); g.bezierCurveTo(gxx - gw / 2, gT + bowl * .9, gxx - gw * .2, gT + bowl, gxx, gT + bowl); g.bezierCurveTo(gxx + gw * .2, gT + bowl, gxx + gw / 2, gT + bowl * .9, gxx + gw / 2, gT); };
+  if (fill > 0) { g.save(); cup(); g.clip(); const y = gT + bowl - bowl * .84 * fill; g.fillStyle = d.l; g.fillRect(gxx - gw, y, gw * 2, bowl * 2); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(gxx - gw, y - 3, gw * 2, 9 * fill + 4); g.restore(); } g.fillStyle = 'rgba(255,255,255,.12)'; cup(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.92)'; g.lineWidth = mob ? 3.5 : 5; g.lineCap = 'round'; cup(); g.stroke(); g.beginPath(); g.moveTo(gxx, gT + bowl); g.lineTo(gxx, hy - 4); g.moveTo(gxx - gw * .27, hy - 2); g.lineTo(gxx + gw * .27, hy - 2); g.stroke(); if (st === 'done' && d.f.width) { const z = gw * .42 * Math.min(1, tm * 3); g.save(); g.translate(gxx + gw * .42, gT); g.rotate(.4); g.drawImage(d.f, -z / 2, -z / 2, z, z * d.f.height / d.f.width); g.restore(); } g.restore();
+  // shaker
+  const tiltX = gxx - gw * .02 - (hx - W * .1), T = 1.95 * e; rt = ease(rt, clamp(vx * .0011, -.6, .6), 16, dt); const mx = hx + X + e * (gxx - hx - H * .62), my = hy + Y - e * H * .92; if (e > .5 && fill < 1 && fill > 0) { g.strokeStyle = d.l; g.lineCap = 'round'; g.lineWidth = mob ? 6 : 10; g.beginPath(); g.moveTo(gxx - H * .12, gT - H * .12); g.quadraticCurveTo(gxx, gT - H * .1, gxx, gT + bowl * .7); g.stroke(); }
+  g.save(); g.fillStyle = 'rgba(0,0,0,.22)'; if (e < .3) { const f = clamp(1 + Y / H, .3, 1); g.beginPath(); g.ellipse(hx + X, hy + 2, W * .42 * f, 10 * f, 0, 0, 7); g.fill(); } g.translate(mx, my - H * .4); g.rotate(rt + T); g.translate(0, H * .4);
+  const met = w => { const q = g.createLinearGradient(-w, 0, w, 0); [[0, '#7f8ea8'], [.16, '#f6f9fc'], [.34, '#b1bfd3'], [.5, '#e9eff6'], [.7, '#8b9ab5'], [.88, '#dbe4ee'], [1, '#6f7e9a']].forEach(s => q.addColorStop(...s)); return q; };
+  const body = () => { g.beginPath(); g.moveTo(-W * .5, -H * .66); g.lineTo(-W * .37, -8); g.quadraticCurveTo(-W * .36, 0, -W * .3, 0); g.lineTo(W * .3, 0); g.quadraticCurveTo(W * .36, 0, W * .37, -8); g.lineTo(W * .5, -H * .66); g.closePath(); }, sh = () => { g.beginPath(); g.moveTo(-W * .52, -H * .65); g.bezierCurveTo(-W * .5, -H * .84, -W * .22, -H * .82, -W * .2, -H * .88); g.lineTo(W * .2, -H * .88); g.bezierCurveTo(W * .22, -H * .82, W * .5, -H * .84, W * .52, -H * .65); g.closePath(); };
+  g.fillStyle = met(W * .5); body(); g.fill(); g.fillStyle = met(W * .52); sh(); g.fill(); g.fillStyle = 'rgba(20,34,70,.28)'; g.fillRect(-W * .52, -H * .662, W * 1.04, H * .012);
+  const F = st === 'done' ? 1 : frost; if (F > 0) { g.save(); body(); g.clip(); const y = -H * .7 * F; const q = g.createLinearGradient(0, y, 0, 0); q.addColorStop(0, 'rgba(240,250,255,0)'); q.addColorStop(.2, 'rgba(240,250,255,.86)'); q.addColorStop(1, 'rgba(232,246,255,.94)'); g.fillStyle = q; g.fillRect(-W, y, W * 2, -y); for (const p of drip) if (p[3] < F) { g.fillStyle = 'rgba(120,170,215,.55)'; g.beginPath(); g.arc(p[0] * W * .42, -p[1] * H * .62 * F, p[2], 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(p[0] * W * .42 - 1, -p[1] * H * .62 * F - 1, p[2] * .45, 0, 7); g.fill(); } g.restore(); }
+  const cap = () => { g.fillStyle = met(W * .24); g.beginPath(); g.roundRect(-W * .23, -H, W * .46, H * .13, [W * .16, W * .16, 4, 4]); g.fill(); }; if (!lid) cap(); g.restore();
+  if (lid) { lid.vy += 1900 * dt; lid.x += lid.vx * dt; lid.y += lid.vy * dt; lid.r += dt * 9; if (lid.y < S.h * 1.5) { g.save(); g.translate(hx + lid.x, hy + lid.y - H * .93); g.rotate(lid.r); g.translate(0, H * .93); cap(); g.restore(); } }
+  bits = bits.filter(b => { b.vy += 1500 * dt; b.x += b.vx * dt; b.y += b.vy * dt; g.fillStyle = 'rgba(235,248,255,.9)'; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill(); return b.y < S.h + 20; });
+  if (speed > 700 && Math.random() < .5) bits.push({ x: mx + rnd(-W * .4, W * .4), y: my - rnd(0, H * .6), vx: -vx * .1, vy: -60, r: rnd(1.5, 4) });
+}
+set(0);
+}</script>
+</body>
+</html>

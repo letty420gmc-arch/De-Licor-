@@ -88,3 +88,4 @@ main[hidden]{display:none}.sp.own{background-size:contain!important;background-p
 @media(max-width:899px){.flat{top:208px;height:calc(100% - 396px);transform:translateX(-50%)}}
 /* phones on their side: text beside the bottle, not behind it */
 @media(max-height:500px) and (min-width:600px) and (max-width:1099px){#copy{right:auto;width:31vw;text-align:left}#copy h1{font-size:clamp(34px,6vw,54px)}.flat{top:80px;height:calc(100% - 240px);transform:translateX(-50%)}}
+.ficha{margin-top:24px;padding-top:20px;border-top:2px solid var(--navy)}.ficha p{font-size:17px;line-height:1.55;max-width:56ch}.ficha dl{margin:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}.ficha div:nth-child(3){grid-column:1/-1}.ficha dt{font-size:14px;color:#4a5589}.ficha dd{margin:2px 0 0;font:750 19px/1.2 var(--dis);text-wrap:balance}.ficha div:nth-child(3) dd{font:600 16px/1.4 var(--txt)}.ficha small{display:block;margin-top:14px;font-size:13px;color:#4a5589}

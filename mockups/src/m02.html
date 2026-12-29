@@ -1,0 +1,52 @@
+Serví la copa
+<style>
+body{background:var(--c);transition:background .6s}
+main{position:relative;height:100svh;min-height:640px;overflow:hidden;color:var(--ink)}canvas{position:absolute;inset:0;width:100%;height:100%}
+.t{position:absolute;left:var(--g);top:50%;transform:translateY(-50%);width:min(40vw,560px);z-index:2;pointer-events:none}.t>*{pointer-events:auto}
+h1{font-size:clamp(44px,6.6vw,104px)}.t p{margin:20px 0 26px;font-size:clamp(16px,1.4vw,20px);max-width:36ch}
+#pour{min-height:64px;padding:0 34px;font-size:19px;touch-action:none;user-select:none;-webkit-user-select:none}
+.row{display:flex;gap:12px;flex-wrap:wrap}.pick{position:absolute;right:var(--g);top:50%;transform:translateY(-50%);display:grid;gap:12px;z-index:2}.pick button{width:66px;height:66px;border-radius:50%;background:rgb(255 255 255/.28);display:grid;place-items:center;overflow:hidden;transition:.35s}.pick img{height:96px;max-width:none;transform:translateY(20px)}.pick [aria-pressed=true]{background:#fff;transform:scale(1.14)}
+@media(max-width:820px){.t{top:88px;transform:none;width:auto;right:var(--g)}h1{font-size:46px}.t p{margin:10px 0 0;max-width:34ch}.row{position:fixed;left:16px;right:16px;bottom:20px;flex-wrap:nowrap}.row .btn{flex:1;padding:0 12px}.t{position:static;padding:88px var(--g) 0;transform:none}.pick{top:auto;bottom:100px;right:12px;transform:none;gap:8px}.pick button{width:52px;height:52px}.pick img{height:78px}}
+</style>
+<main><canvas id="c" aria-label="Botella y vaso"></canvas><div class="t"><h1 id="h"></h1><p id="p"></p><div class="row"><button class="btn" id="pour">Mantené para servir</button><button class="btn line" id="buy" hidden></button></div></div><div class="pick" role="group" aria-label="Elegí la botella"></div></main>
+<script>{
+const { $, $$, clamp, mix, rnd, ease } = DL;
+const W = [
+  { id: 59395, c: '#ff9a1f', ink: '#3b1100', cta: '#c3190f', l: ['#ff7a1a', '#d93400'], n: 'Aperol Spritz', f: 'naranja-s', t: 'Servite el atardecer.' },
+  { id: 57614, c: '#a3121f', ink: '#fff1e6', cta: '#ffe92e', ct: '#4b0408', l: ['#a9480f', '#5a1604'], n: 'Cuba Libre', f: 'lima-s', t: 'La previa la servís vos.' },
+  { id: 57785, c: '#38200d', ink: '#ffe9c4', cta: '#e08a1c', ct: '#1f0e02', l: ['#eea02c', '#b05a06'], n: 'Whisky en las rocas', f: 'piel', t: 'Doce años. Dos hielos.' },
+  { id: 73222, c: '#0b74d8', ink: '#fff', cta: '#06245f', l: ['#a5e4ff', '#4db5ee'], n: 'Gin Tonic', f: 'limon-s', t: 'Hasta la línea y brindás.' }];
+W.forEach(w => { w.im = DL.img(DL.b(w.id)); w.fr = DL.img(DL.f(w.f)); }); const ICE = [0, 1, 2].map(i => DL.img(DL.f('hielo-' + i)));
+let k = 0, on = false, lv = 0, ang = .5, flow = 0, drops = [], said = 0, wob = 0; const N = 40, sf = new Float32Array(N), sv = new Float32Array(N); const MARK = .74;
+$('.pick').innerHTML = W.map((w, i) => `<button data-i="${i}" aria-label="${w.n}"><img src="${DL.b(w.id)}" alt=""></button>`).join('');
+const set = i => { k = i; const w = W[i]; document.body.style.cssText = `--c:${w.c};--ink:${w.ink};--cta:${w.cta};--ctat:${w.ct || '#fff'}`; $('#h').textContent = w.t; $('#p').textContent = `Mantené el botón y llevá el ${w.n.replace('Whisky en las rocas', 'whisky')} hasta la línea. Si te pasás, se derrama.`; lv = 0; said = 0; $('#buy').hidden = true; $$('.pick button').forEach((b, j) => b.setAttribute('aria-pressed', j === i)); sv.fill(0); };
+$('.pick').onclick = e => { const b = e.target.closest('button'); if (b) set(+b.dataset.i); };
+const S = DL.canvas($('#c'), draw);
+function draw(g, S, dt) {
+  const w = W[k], mob = S.w < 820, gh = mob ? S.h * .32 : S.h * .5, gw = gh * .62, gx = mob ? S.w * .47 : S.w * .64, gb = mob ? S.h - 110 : S.h * .9, gt = gb - gh, tw = gw / 2, bw = gw * .39, half = y => mix(bw, tw, (gb - y) / gh);
+  g.clearRect(0, 0, S.w, S.h);
+  g.fillStyle = 'rgba(0,0,0,.13)'; g.beginPath(); g.ellipse(gx + gw * .25, gb + 6, gw * 1.05, gh * .06, 0, 0, 7); g.fill();
+  if (lv === 0 && !on && S.t < 2.6 && !DL.calm) { /* first pour shows how it works */ if (S.t > .7) lv = .0001; }
+  const demo = !DL.calm && S.t > .7 && S.t < 2.5 && !said && !touched; const pouring = on || demo;
+  ang = ease(ang, pouring ? 1.92 : .62, 6, dt); flow = ease(flow, pouring && ang > 1.5 ? 1 : 0, 9, dt);
+  const base = gb - gh * .06, topL = gt + gh * .02, y0 = base - (base - topL) * lv;
+  if (flow > .1) { lv = Math.min(1.02, lv + dt * .27 * flow); const j = Math.floor(N * .5); for (let i = -3; i <= 3; i++) sv[j + i] += rnd(-60, 70) * dt * 9; if (lv >= 1 && Math.random() < .7) drops.push({ x: gx + (Math.random() < .5 ? -1 : 1) * tw, y: gt, vx: rnd(-70, 70), vy: rnd(-120, 0), r: rnd(3, 8) }); }
+  for (let i = 0; i < N; i++) { const a = sf[Math.max(0, i - 1)] + sf[Math.min(N - 1, i + 1)] - 2 * sf[i]; sv[i] += (a * 260 - sf[i] * 28) * dt; sv[i] *= Math.exp(-2.2 * dt); } for (let i = 0; i < N; i++) sf[i] = clamp(sf[i] + sv[i] * dt, -gh * .06, gh * .06);
+  // liquid
+  const ice = Math.min(1, lv * 5), hw = half(y0) - 7, path = off => { g.beginPath(); g.moveTo(gx - half(base) + 8, base); for (let i = 0; i < N; i++) g.lineTo(gx - hw + hw * 2 * i / (N - 1), y0 + sf[i] + off); g.lineTo(gx + half(base) - 8, base); g.closePath(); };
+  if (lv > .003) { const q = g.createLinearGradient(0, y0, 0, base); q.addColorStop(0, w.l[0]); q.addColorStop(1, w.l[1]); g.globalAlpha = .9; path(0); g.fillStyle = q; g.fill(); g.globalAlpha = 1; g.save(); path(0); g.clip(); for (let i = 0; i < 26; i++) { const p = (S.t * (.1 + i % 5 * .04) + i * .173) % 1, bx = gx + Math.sin(i * 9.1 + S.t) * bw * .8, by = mix(base, y0, p); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(bx, by, 1.4 + i % 4, 0, 7); g.fill(); } g.restore(); }
+  // ice and fruit float
+  [[-.3, .1, .43, 0], [.32, .3, .4, 1], [-.02, .62, .38, 2]].forEach(([x, d, s, i]) => { const sz = gw * s, ft = Math.min(base - sz * .42 - i * sz * .5, y0 + d * sz * 1.25 + sz * .16), n = Math.floor(clamp((x + .5) * N, 0, N - 1)); g.save(); g.globalAlpha = .93; g.translate(gx + x * gw * .8, ft + sf[n]); g.rotate(sf[n] * .02 + i + Math.sin(S.t + i) * .05); if (ICE[i].width) g.drawImage(ICE[i], -sz / 2, -sz / 2, sz, sz); g.restore(); });
+  if (ice > .1 && w.fr.width) { const sz = gw * .56 * ice; g.save(); g.translate(gx + tw * .72, Math.min(gt + gh * .02, y0 + 6)); g.rotate(.3); g.drawImage(w.fr, -sz / 2, -sz / 2, sz, sz * w.fr.height / w.fr.width); g.restore(); }
+  // glass
+  g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,.92)'; g.lineWidth = 5; g.beginPath(); g.moveTo(gx - tw, gt); g.lineTo(gx - bw, gb); g.lineTo(gx + bw, gb); g.lineTo(gx + tw, gt); g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(gx - bw + 4, base, bw * 2 - 8, gb - base - 2); g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.moveTo(gx - tw, gt); g.lineTo(gx - bw, gb); g.lineTo(gx + bw, gb); g.lineTo(gx + tw, gt); g.fill(); g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = gw * .045; g.lineCap = 'round'; g.beginPath(); g.moveTo(gx - tw + gw * .12, gt + gh * .1); g.lineTo(gx - bw + gw * .085, gb - gh * .22); g.stroke();
+  const my = base - (base - topL) * MARK, mw = half(my); g.setLineDash([9, 8]); g.lineWidth = 3; g.strokeStyle = w.ink; g.beginPath(); g.moveTo(gx - mw - 26, my); g.lineTo(gx + mw + 26, my); g.stroke(); g.setLineDash([]); g.fillStyle = w.ink; g.font = '650 15px Onest'; g.textAlign = 'right'; mob ? (g.textAlign = 'left', g.fillText('hasta acá', 16, my - 12)) : g.fillText('hasta acá', gx - mw - 34, my + 5);
+  // bottle turns around its mouth
+  const im = w.im; if (im.width) { const bh = mob ? S.h * .4 : S.h * .66, b2 = bh * im.width / im.height, mx = gx + gw * .1, mY = gt - gh * (mob ? .2 : .17); if (flow > .04) { const sw = (5 + flow * 9) * (mob ? .7 : 1), end = Math.min(y0, base); g.strokeStyle = w.l[0]; g.lineWidth = sw; g.lineCap = 'round'; g.beginPath(); g.moveTo(mx + 2, mY); g.quadraticCurveTo(mx - gw * .1, mY + 6, mx - gw * .1 + Math.sin(S.t * 14) * 1.5, end + 4); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = sw * .25; g.stroke(); } g.save(); g.translate(mx, mY); g.rotate(-ang); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 24; g.shadowOffsetY = 16; g.drawImage(im, -b2 / 2, 0, b2, bh); g.restore(); }
+  drops = drops.filter(d => { d.vy += 1100 * dt; d.x += d.vx * dt; d.y += d.vy * dt; g.fillStyle = w.l[0]; g.beginPath(); g.arc(d.x, d.y, d.r, 0, 7); g.fill(); return d.y < S.h + 20; });
+  if (!pouring && lv > .12 && !said && touched) { said = 1; const e = Math.abs(lv - MARK), ok = e < .05; $('#p').textContent = lv >= 1 ? 'Se te fue la mano. Pasa en las mejores familias: probá otra vez.' : ok ? `Justo en la línea. Tenés mano para la barra: el ${w.n} es tuyo.` : lv < MARK ? 'Le falta un poquito. Seguí hasta la línea.' : 'Generoso. Un pelín pasado, pero nadie se queja.'; if (ok) DL.snd('clink'); $('#buy').hidden = false; $('#buy').textContent = `Llevar ${DL.bs(PR[w.id].p)}`; }
+}
+let touched = 0; const B = $('#pour'), go = e => { e.preventDefault(); if (!touched || lv >= 1 || said === 2) { if (!touched) lv = 0; } if (lv >= .98) lv = 0; touched = 1; said = 0; on = true; B.textContent = 'Soltá en la línea'; }, stop = () => { if (on) { on = false; B.textContent = lv >= .98 ? 'Servir otra' : 'Mantené para servir'; } };
+B.addEventListener('pointerdown', go); addEventListener('pointerup', stop); addEventListener('pointercancel', stop); B.addEventListener('contextmenu', e => e.preventDefault()); B.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) go(e); }); B.addEventListener('keyup', stop);
+$('#buy').onclick = () => DL.add(W[k].id); set(0);
+}</script>
