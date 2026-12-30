@@ -26,7 +26,7 @@ function rise(o) { let d = 'M0 100'; for (let x = 0; x <= 100; x += 4) d += `L${
 export function pour(color, under, seamless) {
   if (reduced || !el) { under(); el?.remove(); return Promise.resolve(); }
   el.hidden = false; el.classList.add('leaving'); sea.setAttribute('fill', color); const o = { y: 112, a: 8, t: 0 };
-  return new Promise(res => { let ok = false; const under1 = () => { if (!ok) { ok = true; under(); el.style.background = 'none'; $('#carga .logo-l')?.remove(); $('#carga .law')?.remove(); } }, end = () => { clearTimeout(safe); under1(); el.remove(); res(); }, safe = setTimeout(end, 4000);
+  return new Promise(res => { let ok = false; const under1 = () => { if (!ok) { ok = true; el.dataset.open = 1; under(); el.style.background = 'none'; $('#carga .logo-l')?.remove(); $('#carga .law')?.remove(); } }, end = () => { clearTimeout(safe); under1(); el.remove(); res(); }, safe = setTimeout(end, 4000);
     const g = gsap.timeline({ onComplete: end }); if (!el.classList.contains('bare')) g.add(jump()); g.to(o, { y: -14, a: 4, t: 2.2, duration: .8, ease: 'power2.inOut', onUpdate: () => rise(o) }, el.classList.contains('bare') ? 0 : .42).add(under1);
     if (seamless) g.to(el, { opacity: 0, duration: .3, ease: 'power1.out' }, '+=.06'); else g.to(el, { yPercent: -112, duration: .6, ease: 'power3.inOut' }, '+=.08'); });
 }
