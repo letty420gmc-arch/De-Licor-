@@ -53,3 +53,13 @@ npm run build && npx wrangler d1 migrations apply delicor --remote && npx wrangl
 ```
 
 `public/data/catalogo.json` is the first load of the database and the fallback if it is unreachable. After launch, edit prices in `/admin`, not in that file.
+
+## Online payment (QR and card)
+
+Uses Libélula. The customer pays on Libélula's page, so card numbers never touch this site. It stays off until the Worker secret exists: `npx wrangler secret put LIBELULA_APPKEY`. Without it the shop offers the bank QR, cash, and card at the branch.
+`worker/pagos.js` follows the public field names of their manual and was only tested against `tools/pago-prueba.mjs`: confirm the fields with Libélula and make one real payment before announcing it.
+To test: run `node tools/pago-prueba.mjs`, start a second local shop with `--var LIBELULA_APPKEY:prueba --var LIBELULA_URL:http://localhost:4180`, then `PAY=http://localhost:4174/ node tools/test.cjs`.
+
+## Loading screen
+
+`src/carga.js` runs it on the site. `motion/carga` is the same animation as a HyperFrames film.

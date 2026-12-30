@@ -1,5 +1,5 @@
 """Cuts the 4x4 sheets into one trimmed picture per product, so bottles can stand on the shelf.
-usage: python3 tools/recortes.py   (reads tools/hojas, writes public/img/b/<index>.webp)"""
+usage: python3 tools/recortes.py   (reads public/img/p, writes public/img/b/<index>.webp)"""
 import glob,os
 from multiprocessing import Pool
 from PIL import Image
@@ -10,4 +10,4 @@ def sheet(f):
         if bb: c.crop(bb).save(f'public/img/b/{s*16+k}.webp',quality=84,method=4)
 if __name__=='__main__':
     os.makedirs('public/img/b',exist_ok=True)
-    with Pool() as p: p.map(sheet,glob.glob('tools/hojas/*.webp'))
+    with Pool() as p: p.map(sheet,glob.glob('public/img/p/*.webp'))

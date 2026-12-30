@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Carga De Licor</title><meta name="viewport" content="width=1080,height=1920">
+<style>
+@font-face{font-family:Onest;src:url(assets/fonts/onest.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#0c2273}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}.clip{position:absolute;inset:0}
+#noche{background:radial-gradient(circle at 50% 38%,#2b57de,#0c2273 70%);z-index:1}
+#logo{position:absolute;left:130px;top:732px;width:820px;height:456px;transform-origin:50% 100%}#logo img{position:absolute;inset:0;width:820px;height:456px}#logo .off{filter:brightness(0);opacity:.3}
+#logo svg{position:absolute;inset:0;width:820px;height:456px;-webkit-mask:url(assets/logo.webp) 0 0/100% 100%;mask:url(assets/logo.webp) 0 0/100% 100%}.foam{fill:none;stroke:#fff6b0;stroke-width:22;vector-effect:non-scaling-stroke}.bub{fill:#fff6b0}
+#logo i{position:absolute;left:53px;top:9px;width:42px;height:42px;margin:-15px;border-radius:50%;background:#ffb01f;opacity:0}#logo i:nth-of-type(3n){background:#fff6b0}
+#ley{position:absolute;left:120px;right:120px;bottom:210px;text-align:center;color:#fff;font:650 40px/1.35 Onest}
+#mar{z-index:3}#mar svg{width:1080px;height:1920px;display:block}#tienda{z-index:2}#tienda img{width:1080px;height:1920px;display:block}
+</style></head><body>
+<div id="root" data-composition-id="carga" data-start="0" data-duration="6" data-width="1080" data-height="1920">
+<div id="noche" class="clip" data-start="0" data-duration="3.55" data-track-index="0"><div id="logo"><img class="off" src="assets/logo.webp" alt=""><img class="on" src="assets/logo.webp" alt="De Licor"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="foam"/><ellipse class="bub" rx="1.05" ry="1.89" opacity="0"/><ellipse class="bub" rx="1.05" ry="1.89" opacity="0"/><ellipse class="bub" rx="1.05" ry="1.89" opacity="0"/><ellipse class="bub" rx="1.05" ry="1.89" opacity="0"/><ellipse class="bub" rx="1.05" ry="1.89" opacity="0"/><ellipse class="bub" rx="1.05" ry="1.89" opacity="0"/><ellipse class="bub" rx="1.05" ry="1.89" opacity="0"/><ellipse class="bub" rx="1.05" ry="1.89" opacity="0"/><ellipse class="bub" rx="1.05" ry="1.89" opacity="0"/><ellipse class="bub" rx="1.05" ry="1.89" opacity="0"/><ellipse class="bub" rx="1.05" ry="1.89" opacity="0"/><ellipse class="bub" rx="1.05" ry="1.89" opacity="0"/></svg><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="ley">VENTA PROHIBIDA A MENORES<br>DE 18 AÑOS DE EDAD</p></div>
+<div id="tienda" class="clip" data-start="3.5" data-duration="2.5" data-track-index="1"><img id="inicio" src="assets/inicio.jpg" alt="Inicio de la tienda De Licor"></div>
+<div id="mar" class="clip" data-start="2.7" data-duration="1.4" data-track-index="2"><svg id="ola" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#ff8a00"/></svg></div>
+</div>
+<script src="assets/gsap.min.js"></script><script>
+const $ = s => document.querySelector(s), on = $('#logo .on'), foam = $('.foam'), sea = $('#ola path'), B = [...document.querySelectorAll('.bub')], L = { v: .04, a: 2.4, t: 0 }, O = { y: 114, a: 8, t: 0 };
+const wave = (x, t, a) => Math.sin(x * .085 + t * 3.1) * a + Math.sin(x * .21 - t * 4.3) * a * .42;
+function fill() {
+  const y = 104 - L.v * 110; let top = '', line = ''; for (let x = 0; x <= 100; x += 2) { const q = (y + wave(x, L.t, L.a)).toFixed(2); top += x + '% ' + q + '%,'; line += (x ? 'L' : 'M') + x + ' ' + q; } on.style.clipPath = 'polygon(' + top + '100% 101%,0 101%)'; foam.setAttribute('d', line);
+  B.forEach((b, i) => { const life = (L.t * (.34 + i % 4 * .07) + i * .37) % 1; b.setAttribute('cx', (6 + i * 8.3 % 90 + Math.sin(L.t * 2 + i * 2) * 1.1).toFixed(2)); b.setAttribute('cy', (101 - (98 - y) * life).toFixed(2)); b.setAttribute('opacity', life < .86 && y < 92 ? .75 : 0); });
+}
+function rise() { let d = 'M0 100'; for (let x = 0; x <= 100; x += 2) d += 'L' + x + ' ' + (O.y + wave(x, O.t, O.a)).toFixed(2); sea.setAttribute('d', d + 'L100 100Z'); }
+fill(); rise();
+const tl = gsap.timeline({ paused: true, onUpdate() { fill(); rise(); } });
+tl.to(L, { t: 3.5, duration: 3.5, ease: 'none' }, 0).to(L, { v: 1.07, duration: 2.25, ease: 'power1.inOut' }, 0).to(L, { a: 3.4, duration: 1.1, ease: 'sine.inOut' }, 0).to(L, { a: 1.2, duration: 1.1, ease: 'sine.inOut' }, 1.15);
+tl.to('#logo', { scaleY: .92, scaleX: 1.045, y: 14, duration: .13, ease: 'power2.in' }, 2.3).to('#logo', { scaleY: 1.03, scaleX: .985, y: -42, duration: .2, ease: 'power3.out' }, 2.43).to('#logo', { scaleX: 1, scaleY: 1, y: 0, duration: .34, ease: 'power2.inOut' }, 2.63);
+document.querySelectorAll('#logo i').forEach((d, i) => { const a = -1.57 + (i - 6.2) * .19 + (i % 3 - 1) * .07, v = 400 + i * 97 % 290, x = Math.cos(a) * v, y = Math.sin(a) * v; tl.set(d, { opacity: 1, scale: .55 + i * 5 % 7 * .13 }, 2.43).to(d, { x, duration: .8, ease: 'none' }, 2.43).to(d, { keyframes: { y: [0, y * .78, y, y * .8, y * .1] }, duration: .8, ease: 'none' }, 2.43).to(d, { scale: 0, duration: .25 }, 2.98); });
+tl.to(O, { y: -16, a: 4, t: 2.2, duration: .85, ease: 'power2.inOut' }, 2.7).to('#ola', { opacity: 0, duration: .35, ease: 'power1.out' }, 3.7).fromTo('#inicio', { scale: 1.05 }, { scale: 1, duration: 1.5, ease: 'expo.out' }, 3.55);
+window.__timelines = window.__timelines || {}; window.__timelines['carga'] = tl;
+</script></body></html>
